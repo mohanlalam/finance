@@ -7,7 +7,9 @@ async function unlockIfLocked(page: Page) {
     await page.keyboard.type(pin);
     await expect(pinHeading).not.toBeVisible({ timeout: 15000 });
   }
-  await expect(page.getByRole('tablist', { name: 'Family members portfolios' })).toBeVisible({ timeout: 25000 });
+  await expect(
+    page.getByRole('button', { name: /Import\/Export/i }).or(page.getByText('Family Net Worth')).first()
+  ).toBeVisible({ timeout: 25000 });
 }
 
 test.describe('Family Wealth Tracker - Deep Asset CRUD Workflows', () => {
