@@ -25,11 +25,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   const baseClasses = 'inline-flex items-center justify-center font-semibold rounded-[var(--radius-medium)] ios-press transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed select-none whitespace-nowrap leading-none';
   
   const variantClasses: Record<ButtonVariant, string> = {
-    primary: 'bg-[var(--accent-blue)] text-white hover:opacity-95 active:opacity-90 shadow-xs focus-visible:ring-[var(--accent-blue)]',
-    secondary: 'bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] active:bg-[var(--surface-tertiary)] border border-[var(--border-subtle)] shadow-xs focus-visible:ring-[var(--accent-blue)]',
+    primary: 'bg-[var(--accent-blue)] text-white hover:opacity-95 active:opacity-90 shadow-sm focus-visible:ring-[var(--accent-blue)]',
+    secondary: 'bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] active:bg-[var(--surface-tertiary)] border border-[var(--border-subtle)] shadow-sm focus-visible:ring-[var(--accent-blue)]',
     ghost: 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] focus-visible:ring-[var(--accent-blue)]',
-    danger: 'bg-[var(--negative)] text-white hover:opacity-95 active:opacity-90 shadow-xs focus-visible:ring-[var(--negative)]',
-    success: 'bg-[var(--positive)] text-white hover:opacity-95 active:opacity-90 shadow-xs focus-visible:ring-[var(--positive)]',
+    danger: 'bg-[var(--negative)] text-white hover:opacity-95 active:opacity-90 shadow-sm focus-visible:ring-[var(--negative)]',
+    success: 'bg-[var(--positive)] text-white hover:opacity-95 active:opacity-90 shadow-sm focus-visible:ring-[var(--positive)]',
   };
 
   const sizeClasses: Record<ButtonSize, string> = {

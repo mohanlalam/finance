@@ -298,7 +298,7 @@ export const ImportReviewForm: React.FC<ImportReviewFormProps> = ({
                       : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--surface-secondary)]'
                   }`}
                 >
-                  <div className="font-bold">🔘 ₹{parseFloat(formData.purchasePrice).toLocaleString('en-IN')}/g Rate</div>
+                  <div className="font-bold">• ₹{parseFloat(formData.purchasePrice).toLocaleString('en-IN')}/g Rate</div>
                   <div className="text-[10px] opacity-80">
                     Total: ₹{Math.round((parseFloat(formData.purchasePrice) || 0) * (parseFloat(formData.weightGrams) || 1)).toLocaleString('en-IN')}
                   </div>
@@ -318,7 +318,7 @@ export const ImportReviewForm: React.FC<ImportReviewFormProps> = ({
                       : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--surface-secondary)]'
                   }`}
                 >
-                  <div className="font-bold">🔘 ₹{parseFloat(formData.purchasePrice).toLocaleString('en-IN')} Total Cost</div>
+                  <div className="font-bold">• ₹{parseFloat(formData.purchasePrice).toLocaleString('en-IN')} Total Cost</div>
                   <div className="text-[10px] opacity-80">
                     Rate: ₹{Math.round((parseFloat(formData.purchasePrice) || 0) / (parseFloat(formData.weightGrams) || 1)).toLocaleString('en-IN')}/g
                   </div>

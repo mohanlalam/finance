@@ -57,17 +57,17 @@ export default class SectionErrorBoundary extends Component<SectionErrorBoundary
     if (this.state.hasError) {
       return (
         <div
-          className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6 text-center"
+          className="bg-[var(--negative-soft)] border border-[var(--negative)]/30 rounded-[var(--radius-large)] p-6 text-center"
           role="alert"
         >
-          <AlertTriangle size={24} className="mx-auto text-red-400 mb-3" />
-          <p className="text-sm font-semibold text-red-700 dark:text-red-400 mb-1">
+          <AlertTriangle size={24} className="mx-auto text-[var(--negative)] mb-3" />
+          <p className="text-sm font-semibold text-[var(--negative)] mb-1">
             {this.props.sectionName ?? 'This section'} encountered an error
           </p>
-          <p className="text-xs text-red-500 dark:text-red-400/70 mb-4">{this.state.message}</p>
+          <p className="text-xs text-[var(--text-secondary)] mb-4">{this.state.message}</p>
           <button
             onClick={this.handleRetry}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-white dark:bg-slate-800 border border-red-200 dark:border-red-700 rounded-lg px-3 py-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--negative)] bg-[var(--surface)] border border-[var(--negative)]/30 rounded-[var(--radius-small)] px-3 py-1.5 hover:bg-[var(--surface-secondary)] transition-colors ios-press cursor-pointer"
           >
             <RefreshCw size={12} />
             Try Again

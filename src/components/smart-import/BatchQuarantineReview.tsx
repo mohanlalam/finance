@@ -26,7 +26,7 @@ export const BatchQuarantineReview: React.FC<BatchQuarantineReviewProps> = ({
   return (
     <div className="space-y-4">
       {/* Batch Overview Banner */}
-      <div className="p-3.5 rounded-[var(--radius-medium)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+      <div className="p-3.5 rounded-[var(--radius-medium)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs shrink-0">
             <Sparkles size={16} />
@@ -45,7 +45,7 @@ export const BatchQuarantineReview: React.FC<BatchQuarantineReviewProps> = ({
           type="button"
           onClick={onSaveAll}
           disabled={isSaving || readyCount === 0}
-          className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[var(--positive)] hover:opacity-90 text-white text-xs font-bold transition-all shadow-xs cursor-pointer select-none ios-press flex items-center justify-center gap-1.5 shrink-0"
+          className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[var(--positive)] hover:opacity-90 text-white text-xs font-bold transition-all shadow-sm cursor-pointer select-none ios-press flex items-center justify-center gap-1.5 shrink-0"
         >
           <CheckCircle2 size={14} />
           <span>Approve &amp; Save All ({readyCount})</span>
@@ -81,7 +81,7 @@ export const BatchQuarantineReview: React.FC<BatchQuarantineReviewProps> = ({
               onClick={() => onSelectIndex(idx)}
               className={`p-3 rounded-[var(--radius-small)] border transition-all cursor-pointer select-none relative group text-left ${
                 isSelected
-                  ? 'bg-blue-500/10 border-blue-500/50 shadow-xs ring-1 ring-blue-500/30'
+                  ? 'bg-blue-500/10 border-blue-500/50 shadow-sm ring-1 ring-blue-500/30'
                   : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-[var(--text-tertiary)]'
               }`}
             >

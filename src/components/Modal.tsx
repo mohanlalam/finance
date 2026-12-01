@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback, useState, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from './icons/AppIcons';
 import { lockScroll, unlockScroll } from '../utils/scrollLock';
 
 interface ModalProps {
@@ -268,9 +269,7 @@ export default function Modal({
                 className="p-2.5 min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-[var(--radius-pill)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] ios-press cursor-pointer touch-manipulation"
                 aria-label="Close dialog"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X size={16} aria-hidden="true" />
               </button>
             )}
           </header>

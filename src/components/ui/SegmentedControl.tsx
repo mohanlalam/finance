@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={name}
-      className={`inline-flex p-1 bg-[var(--surface-secondary)]/90 backdrop-blur-md rounded-[var(--radius-large)] gap-1 border border-[var(--border-subtle)] max-w-full overflow-x-auto scrollbar-none shadow-xs ${className}`}
+      className={`inline-flex p-1 bg-[var(--surface-secondary)]/90 backdrop-blur-md rounded-[var(--radius-large)] gap-1 border border-[var(--border-subtle)] max-w-full overflow-x-auto scrollbar-none shadow-sm ${className}`}
     >
       {options.map((opt) => {
         const isActive = opt.id === value;

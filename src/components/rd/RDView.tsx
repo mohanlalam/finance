@@ -325,7 +325,7 @@ export function RDView({
             />
           }
         >
-          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
             {displayAccounts.map((rd) => {
               const effVal = getRDEffectiveValue(rd);
               const monthly = Number(rd.monthly_deposit) || 0;
@@ -334,36 +334,31 @@ export function RDView({
               return (
                 <div
                   key={rd.id}
-                  onClick={() => openEdit(rd)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openEdit(rd);
-                    }
-                  }}
-                  className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                  className="p-3.5 flex items-center justify-between gap-2 min-h-[56px] hover:bg-[var(--surface-secondary)]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isMatured ? 'bg-[var(--positive-soft)] text-[var(--positive)]' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
-                    }`}>
-                      <Clock size={18} />
+                  <button
+                    type="button"
+                    onClick={() => openEdit(rd)}
+                    className="flex items-center justify-between gap-3 min-w-0 flex-1 text-left ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        isMatured ? 'bg-[var(--positive-soft)] text-[var(--positive)]' : 'bg-[var(--warning-soft)] text-[var(--asset-rd)]'
+                      }`}>
+                        <Clock size={18} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
+                          {rd.bank_name}
+                        </h4>
+                        <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
+                          {formatINR(monthly)}/mo • {rd.interest_rate}% p.a.
+                          {rd.maturity_date && ` • Matures ${rd.maturity_date}`}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
-                        {rd.bank_name}
-                      </h4>
-                      <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
-                        {formatINR(monthly)}/mo • {rd.interest_rate}% p.a.
-                        {rd.maturity_date && ` • Matures ${rd.maturity_date}`}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div className="text-sm font-bold text-[var(--text-primary)] tnum">
                         {formatINR(effVal)}
                       </div>
@@ -371,19 +366,19 @@ export function RDView({
                         {isMatured ? 'Matured' : 'Active'}
                       </div>
                     </div>
+                  </button>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDeleteItem(rd);
-                      }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
+                      onClick={() => setConfirmDeleteItem(rd)}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
                       title="Delete Recurring Deposit"
                       aria-label={`Delete RD at ${rd.bank_name}`}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
-                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0" />
+                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0 pointer-events-none" aria-hidden="true" />
                   </div>
                 </div>
               );
@@ -516,7 +511,7 @@ export function RDView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-orange-500 ring-1 ring-orange-500/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-orange-500 ring-1 ring-orange-500/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-orange-500/40'
                     }`}
                     title={`Click to filter ${m.label}'s recurring deposits`}
@@ -567,7 +562,7 @@ export function RDView({
       <AssetRegistryContainer
         title="Recurring Deposits"
         createBtnLabel="Add RD"
-        themeColor="bg-[#c2410c] hover:bg-[#9a3412]"
+        themeColor="bg-[var(--asset-rd)] hover:opacity-90"
         emptyType="rd"
         emptyTitle="No Recurring Deposits Added"
         emptyDescription="Track monthly systematic deposits across banks."

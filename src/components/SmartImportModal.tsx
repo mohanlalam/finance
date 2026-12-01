@@ -7,6 +7,7 @@ import {
   RefreshCw,
   ArrowLeft,
   CheckCircle2,
+  User,
 } from './icons/AppIcons';
 import { usePortfolioActions, usePortfolioEntities } from '../contexts/PortfolioContext';
 import { useToastActions } from '../contexts/ToastContext';
@@ -96,8 +97,8 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({ isOpen, onCl
     : 'upload';
 
   const modalTitle = isBatchMode
-    ? `✨ Multi-Document Family Vault Agent (${batchItems.length} statements)`
-    : '✨ Smart AI Document Import';
+    ? `Multi-Document Family Vault Agent (${batchItems.length} statements)`
+    : 'Smart AI Document Import';
 
   return (
     <Modal
@@ -195,8 +196,9 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({ isOpen, onCl
                   {extractedResult.documentType.replace(/_/g, ' ').toUpperCase()}
                 </span>
                 {extractedResult.disambiguation && (
-                  <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20" title={extractedResult.disambiguation.details}>
-                    👤 {extractedResult.disambiguation.memberLabel}
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--accent-blue-soft)] text-[var(--accent-blue)] border border-[var(--accent-blue)]/20" title={extractedResult.disambiguation.details}>
+                    <User size={11} aria-hidden="true" />
+                    <span>{extractedResult.disambiguation.memberLabel}</span>
                   </span>
                 )}
               </div>
@@ -221,7 +223,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({ isOpen, onCl
                     <img
                       src={filePreview}
                       alt="Document scan"
-                      className="max-h-36 sm:max-h-60 md:max-h-72 object-contain rounded-xl shadow-xs border border-slate-200 dark:border-slate-700"
+                      className="max-h-36 sm:max-h-60 md:max-h-72 object-contain rounded-xl shadow-sm border border-slate-200 dark:border-slate-700"
                     />
                     {wasEnhanced && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">

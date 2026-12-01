@@ -311,7 +311,7 @@ export function FixedDepositView({
             />
           }
         >
-          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
             {displayDeposits.map((fd) => {
               const isMatured = isDepositMatured(fd);
               const effVal = getFDEffectiveValue(fd);
@@ -319,34 +319,29 @@ export function FixedDepositView({
               return (
                 <div
                   key={fd.id}
-                  onClick={() => openEdit(fd)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openEdit(fd);
-                    }
-                  }}
-                  className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                  className="p-3.5 flex items-center justify-between gap-2 min-h-[56px] hover:bg-[var(--surface-secondary)]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isMatured ? 'bg-[var(--positive-soft)] text-[var(--positive)]' : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'
-                    }`}>
-                      <Landmark size={18} />
+                  <button
+                    type="button"
+                    onClick={() => openEdit(fd)}
+                    className="flex items-center justify-between gap-3 min-w-0 flex-1 text-left ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        isMatured ? 'bg-[var(--positive-soft)] text-[var(--positive)]' : 'bg-[var(--accent-blue-soft)] text-[var(--asset-fd)]'
+                      }`}>
+                        <Landmark size={18} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
+                          {fd.bank_name}
+                        </h4>
+                        <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
+                          {fd.interest_rate}% p.a. • {fd.maturity_date ? `Matures ${fd.maturity_date}` : 'Ongoing'}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
-                        {fd.bank_name}
-                      </h4>
-                      <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
-                        {fd.interest_rate}% p.a. • {fd.maturity_date ? `Matures ${fd.maturity_date}` : 'Ongoing'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <p className="text-sm font-extrabold text-[var(--text-primary)] tnum leading-tight">
                         {formatINR(effVal)}
                       </p>
@@ -356,19 +351,18 @@ export function FixedDepositView({
                         {isMatured ? 'Matured' : `Principal ${formatINR(principal)}`}
                       </span>
                     </div>
+                  </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDeleteItem(fd);
-                      }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
+                      onClick={() => setConfirmDeleteItem(fd)}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
                       title="Delete Fixed Deposit"
                       aria-label={`Delete fixed deposit at ${fd.bank_name}`}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
-                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0" />
+                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0 pointer-events-none" aria-hidden="true" />
                   </div>
                 </div>
               );
@@ -501,7 +495,7 @@ export function FixedDepositView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-cyan-500 ring-1 ring-cyan-500/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-cyan-500 ring-1 ring-cyan-500/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-cyan-500/40'
                     }`}
                     title={`Click to filter ${m.label}'s fixed deposits`}

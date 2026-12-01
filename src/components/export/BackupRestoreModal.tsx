@@ -289,7 +289,7 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = React.memo(
     <Modal
       isOpen={isOpen}
       onClose={() => !isRestoring && onClose()}
-      title="🛡️ Backup Restore & Schema Validation Preview"
+      title="Backup Restore & Schema Validation Preview"
       maxWidth="max-w-xl"
       preventClose={isRestoring}
     >

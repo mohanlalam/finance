@@ -413,7 +413,7 @@ export default React.memo(function PortfolioTable({
                   onClick={() => setActiveFilter(filter.id as FilterType)}
                   className={`px-2.5 py-1 rounded-[var(--radius-small)] text-xs font-semibold transition-all whitespace-nowrap ios-press ${
                     isActive
-                      ? 'bg-[var(--accent-blue)] text-white shadow-xs'
+                      ? 'bg-[var(--accent-blue)] text-white shadow-sm'
                       : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-tertiary)]'
                   }`}
                 >
@@ -434,7 +434,7 @@ export default React.memo(function PortfolioTable({
               onClick={() => handlePreset(preset.id)}
               className={`px-2 py-1 rounded-[var(--radius-small)] text-xs font-semibold transition-all whitespace-nowrap ios-press ${
                 activePreset === preset.id
-                  ? 'bg-[var(--text-primary)] text-[var(--surface)] shadow-xs'
+                  ? 'bg-[var(--text-primary)] text-[var(--surface)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
               }`}
             >
@@ -612,7 +612,7 @@ export default React.memo(function PortfolioTable({
                         <div className="flex items-center justify-center gap-1 opacity-40 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150">
                           <button
                             onClick={() => shareHolding(h, addToast)}
-                            className="w-6 h-6 rounded-[var(--radius-small)] flex items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)] border border-[var(--border-subtle)] shadow-xs ios-press focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
+                            className="w-6 h-6 rounded-[var(--radius-small)] flex items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)] border border-[var(--border-subtle)] shadow-sm ios-press focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
                             title="Share holding"
                             aria-label="Share holding summary"
                           >
@@ -621,7 +621,7 @@ export default React.memo(function PortfolioTable({
                           {onUpdate && (
                             <button
                               onClick={() => startEdit(h)}
-                              className="w-6 h-6 rounded-[var(--radius-small)] flex items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)] border border-[var(--border-subtle)] shadow-xs ios-press focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
+                              className="w-6 h-6 rounded-[var(--radius-small)] flex items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)] border border-[var(--border-subtle)] shadow-sm ios-press focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
                               title="Edit holding"
                               aria-label="Edit holding quantity and price"
                             >
@@ -632,7 +632,7 @@ export default React.memo(function PortfolioTable({
                             <button
                               onClick={() => handleDelete(h)}
                               disabled={isDeleting}
-                              className="w-6 h-6 rounded-[var(--radius-small)] flex items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] border border-[var(--border-subtle)] shadow-xs ios-press focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--negative)]"
+                              className="w-6 h-6 rounded-[var(--radius-small)] flex items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] border border-[var(--border-subtle)] shadow-sm ios-press focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--negative)]"
                               title="Delete holding"
                               aria-label="Delete holding"
                             >

@@ -3,7 +3,7 @@ import { FixedDeposit, DocumentMetadata, FDPayload } from '../../types/portfolio
 import { formatINR, getFDEffectiveValue } from '../../utils/formatters';
 import { useDocumentStorage } from '../../hooks/useDocumentStorage';
 import { calculateDateDuration, formatDateDuration, toLocalDateString } from '../../utils/dateUtils';
-import { CheckCircle, Landmark, FileText, Edit2, Trash2, Clock, StickyNote, Share2 } from '../icons/AppIcons';
+import { CheckCircle, Landmark, FileText, Edit2, Trash2, Clock, StickyNote, Share2, Paperclip } from '../icons/AppIcons';
 import { useLongPress } from '../../hooks/useLongPress';
 import { useToastActions } from '../../contexts/ToastContext';
 import { ContextMenu } from '../ui/ContextMenu';
@@ -128,8 +128,9 @@ export function DepositDetailsCard({
                 {isMatured ? 'Matured' : `${fd.interest_rate}% p.a.`}
               </span>
               {fdDocs.length > 0 ? (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-[var(--radius-small)] bg-[var(--positive-soft)] text-[var(--positive)] border border-[var(--positive)]/30 shrink-0">
-                  📎 {fdDocs.length} Doc{fdDocs.length > 1 ? 's' : ''}
+                <span className="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-[var(--radius-small)] bg-[var(--positive-soft)] text-[var(--positive)] border border-[var(--positive)]/30 shrink-0">
+                  <Paperclip size={10} aria-hidden="true" />
+                  <span>{fdDocs.length} Doc{fdDocs.length > 1 ? 's' : ''}</span>
                 </span>
               ) : (
                 <button

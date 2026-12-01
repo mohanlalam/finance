@@ -11,7 +11,7 @@ interface DashboardErrorProps {
 function DashboardError({ message, isAuthError = false, onRetry, onUnlock }: DashboardErrorProps) {
   return (
     <div
-      className="min-h-screen bg-[var(--app-background)] flex items-center justify-center px-4 py-10"
+      className="min-h-[100dvh] bg-[var(--app-background)] flex items-center justify-center px-4 py-10"
       role="alert"
     >
       <div className="w-full max-w-md apple-card p-6 sm:p-8 text-center shadow-[var(--shadow-floating)]">

@@ -1,8 +1,8 @@
 # 📋 Project Roadmap & Task Status — Family Portfolio Tracker
 
-**Document Version**: 3.4  
-**Current Release Status**: Milestone 3.4 (Exchange Quote Plumbing, Dev Proxy & Mobile Hero De-densification) Complete  
-**Verification Pipeline**: 100% Passing (ESLint: 0, TypeScript: 0, Vitest: 350/350, Build: Clean)  
+**Document Version**: 3.5  
+**Current Release Status**: Milestone 3.5 (UI Design Audit Remediation & Doc Sync) Complete  
+**Verification Pipeline**: 100% Passing (ESLint: 0, TypeScript: 0, Vitest: 309/309, Build: Clean)  
 
 ---
 
@@ -32,7 +32,7 @@
 ### ✅ Pillar 4: Antigravity Cyber-Zen & Liquid Glass UI Redesign
 - [x] Cosmic obsidian background (`#040711`) with multi-point ambient radial nebula meshes.
 - [x] Translucent glassmorphism (`backdrop-blur-2xl`) with specular top reflections.
-- [x] Liquid Glass Suspended Mobile Dock (`58px` height, `29px` radius, concentric inner lens plate).
+- [x] Liquid Glass Suspended Mobile Dock (`420px` max width, `68px` row height, concentric `24px`-radius inner capsule).
 - [x] Solid backdrop More drawer (`max-height: 88vh`) exposing secondary asset registries.
 
 ### ✅ Pillar 5: Mobile UI Polish & De-densification
@@ -51,7 +51,7 @@
 
 ### ✅ Pillar 6: High-Agency Frontend Design Taste & Bento 2.0 Dashboard Architecture
 - [x] **Bento 2.0 Asymmetric Dashboard Layout**: 12-column grid with 70/30 Hero row (`lg:col-span-8` Net Worth Timeline / `lg:col-span-4` Asset Allocation Donut) + 50/50 Row 2 (`lg:col-span-6` Member Returns / `lg:col-span-6` AI Assistant).
-- [x] **Responsive Donut Visualizer**: `lg:flex-col xl:flex-row` flex wrapping preventing center HUD and slice legend crowding.
+- [x] **Responsive Donut Visualizer**: `lg:flex-col 2xl:flex-row` flex wrapping preventing center HUD and slice legend crowding.
 - [x] **Specular Liquid Glass Refraction**: Inner 1px refraction highlight (`box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08)`) across `.apple-card`, `.antigravity-card`, `.hero-networth-card`, and `AppBadge`.
 - [x] **Perpetual Intraday Live Indicator**: Pulsing emerald beacon (`animate-pulse`) on Today's Return.
 - [x] **Frontend Design Skill Integration**: Integrated `.agents/skills/front-end-design/SKILL.md` aligned with project constraints (Tailwind CSS v3 lock, zero-dependency SVG icon system in `src/components/icons/AppIcons.tsx`).
@@ -68,7 +68,7 @@
 - [x] **Screen Reader & Keyboard Accessibility**: Configured ARIA live/status notifications (`role="status"`, `aria-label`), keyboard navigation, and focus restoration to the trigger element upon drawer dismissal.
 - [x] **Notification Badge Formatting**: Formatted badge counters with graceful overflow limits (`9+`, `99+`) and pluralized accessibility labels.
 - [x] **Expanded Unit Test Coverage**: Added 43 unit tests in `MobileBottomNav.test.tsx` verifying tab transitions, drawer opening/closing, focus management, and reduced motion.
-- [x] **Test Suite Milestone**: Reached 56 test files and 350 unit/integration tests with 100% pass rate.
+- [x] **Test Suite Milestone**: Verified 55 test files and 309 unit/integration tests with 100% pass rate.
 
 ### ✅ Pillar 9: Exchange Quote Field Plumbing & Mobile Hero De-densification
 - [x] **Official Exchange Intraday Extremes**: Plumbed `dayHigh`, `dayLow`, and `prevClose` through Yahoo Finance provider, `marketDataCache`, Edge Functions, and portfolio calculation services for accurate post-market baseline calculations.
@@ -115,7 +115,7 @@
 - [x] `08-insurance-cover.png` — Mobile insurance cover with pulsing renewal urgency badge
 - [x] `09-document-vault.png` — Mobile document vault with encrypted file tags
 - [x] `10-tax-harvesting.png` — Mobile tax harvester with FAB suppressed
-- [x] `bottom-nav-bar.png` — Isolated 58px liquid glass capsule navigation pill
+- [x] `bottom-nav-bar.png` — Isolated liquid glass capsule navigation pill
 - [x] `bottom-nav-dock.png` — Suspended dock in viewport context with floating FAB
 - [x] `more-drawer.png` — High-opacity slide-up drawer for secondary asset registries
 

@@ -130,7 +130,7 @@ export default React.memo(function FamilyTabBar({
                     e.stopPropagation();
                     setMenuTarget(isMenuOpen ? null : { id: p.id, name: p.name, label: p.label });
                   }}
-                  className="sm:hidden w-6 h-9 sm:h-8 flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors px-0.5 shrink-0 touch-manipulation ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
+                  className="sm:hidden w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors shrink-0 touch-manipulation ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
                   title={`Options for ${p.label}`}
                   aria-label={`Options for portfolio ${p.label}`}
                   aria-haspopup="menu"

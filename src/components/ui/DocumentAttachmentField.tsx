@@ -22,14 +22,14 @@ export interface PendingDocument {
 }
 
 const CATEGORY_OPTIONS: { id: DocumentCategory; label: string }[] = [
-  { id: 'general', label: '📄 General Document' },
-  { id: 'fd_advice', label: '🏦 FD Deposit Advice' },
-  { id: 'policy_schedule', label: '🛡️ Policy Schedule / Bond' },
-  { id: 'title_deed', label: '🏡 Title Deed / Sale Agreement' },
-  { id: 'tax_receipt', label: '🧾 Tax / Property Tax Receipt' },
-  { id: 'invoice', label: '🛒 Purchase Bill / Invoice' },
-  { id: 'gold_hallmark', label: '✨ Hallmark / Purity Certificate' },
-  { id: 'account_statement', label: '📊 Account Statement' },
+  { id: 'general', label: 'General Document' },
+  { id: 'fd_advice', label: 'FD Deposit Advice' },
+  { id: 'policy_schedule', label: 'Policy Schedule / Bond' },
+  { id: 'title_deed', label: 'Title Deed / Sale Agreement' },
+  { id: 'tax_receipt', label: 'Tax / Property Tax Receipt' },
+  { id: 'invoice', label: 'Purchase Bill / Invoice' },
+  { id: 'gold_hallmark', label: 'Hallmark / Purity Certificate' },
+  { id: 'account_statement', label: 'Account Statement' },
 ];
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
@@ -185,7 +185,7 @@ export function DocumentAttachmentField({
             {existingDocuments.map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center justify-between p-2.5 rounded-[var(--radius-small)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs shadow-xs"
+                className="flex items-center justify-between p-2.5 rounded-[var(--radius-small)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs shadow-sm"
               >
                 <button
                   type="button"
@@ -222,7 +222,7 @@ export function DocumentAttachmentField({
           {files.map((doc, idx) => (
             <div
               key={doc.id}
-              className="space-y-2.5 p-3 rounded-[var(--radius-medium)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] shadow-xs"
+              className="space-y-2.5 p-3 rounded-[var(--radius-medium)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -338,7 +338,7 @@ export function DocumentAttachmentField({
       >
         {files.length === 0 ? (
           <>
-            <div className="w-8 h-8 rounded-full bg-[var(--surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--accent-blue)] shadow-xs pointer-events-none">
+            <div className="w-8 h-8 rounded-full bg-[var(--surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--accent-blue)] shadow-sm pointer-events-none">
               <Upload size={14} />
             </div>
             <p className="font-semibold text-center pointer-events-none">

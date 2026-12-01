@@ -149,9 +149,9 @@ function PieChart({ holdings, slices: customSlices, title = 'Asset allocation', 
           <span className="text-[10px] mt-1">Add stocks, FDs, SIPs or gold to populate allocation</span>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4 sm:gap-5 items-center justify-between flex-1 min-h-0">
+        <div className="flex flex-col sm:flex-row lg:flex-col 2xl:flex-row gap-3 sm:gap-5 lg:gap-3 2xl:gap-5 items-center justify-between flex-1 min-h-0">
           {/* Donut Visualizer with Interactive Center HUD */}
-          <div className="relative shrink-0 flex items-center justify-center py-1">
+          <div className="relative shrink-0 flex items-center justify-center py-0.5">
             <svg
               key={slices.length}
               width={195}
@@ -160,7 +160,7 @@ function PieChart({ holdings, slices: customSlices, title = 'Asset allocation', 
               role="img"
               aria-label={`${title} donut chart showing ${slices.length} segments totalling ${isBalancesHidden ? 'hidden' : formatINR(total)}`}
               aria-labelledby="piechart-title piechart-desc"
-              className="overflow-visible max-w-full drop-shadow-sm animate-stitch-fade"
+              className="overflow-visible w-[175px] h-[175px] lg:w-[155px] lg:h-[155px] 2xl:w-[190px] 2xl:h-[190px] max-w-full drop-shadow-sm animate-stitch-fade"
             >
               <defs>
                 <filter id="donutGlow" x="-30%" y="-30%" width="160%" height="160%">
@@ -274,7 +274,7 @@ function PieChart({ holdings, slices: customSlices, title = 'Asset allocation', 
                   key={i}
                   className={`p-2 rounded-[var(--radius-medium)] border transition-all cursor-pointer ios-press ${
                     isHovered
-                      ? 'bg-[var(--surface-secondary)] border-[var(--border-subtle)] shadow-xs scale-[1.01]'
+                      ? 'bg-[var(--surface-secondary)] border-[var(--border-subtle)] shadow-sm scale-[1.01]'
                       : 'bg-transparent border-transparent hover:bg-[var(--surface-secondary)]/60'
                   }`}
                   tabIndex={0}

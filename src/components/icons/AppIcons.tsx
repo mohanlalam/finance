@@ -7,9 +7,8 @@
  * Identical prop API to lucide components (size, className) so callers only
  * need to change their import path — no usage-site changes required.
  *
- * Benefit: lucide-react (~600 KB) is excluded from the critical bundle.
- * Lazy-loaded tab views (GoldHoldingView, PortfolioTable …) may still import
- * lucide-react; they'll only pull it on demand.
+ * Benefit: Zero external icon package dependency in the entire bundle.
+ * All UI icons across critical and lazy views are served from AppIcons.tsx.
  */
 
 export interface IconProps {

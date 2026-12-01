@@ -122,7 +122,7 @@ export function RegistryToolbar<F extends string = string>({
                     onClick={() => onToggleSort(s.field)}
                     className={`flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-[4px] transition-all ios-press ${
                       isSelected
-                        ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-xs font-semibold'
+                        ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm font-semibold'
                         : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                     }`}
                     title={`Sort by ${s.label}`}

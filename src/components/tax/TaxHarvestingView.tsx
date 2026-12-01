@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Portfolio } from '../../types/portfolio';
-import { calculateTaxHarvesting, TAX_DISCLAIMER } from '../../domains/taxation/calculations/taxHarvesting';
+import { calculateTaxHarvesting, TAX_DISCLAIMER, TaxHarvestingDetails } from '../../domains/taxation/calculations/taxHarvesting';
 import { formatINR } from '../../utils/formatters';
-import { TrendingDown, ShieldAlert, ChevronRight } from '../icons/AppIcons';
+import { TrendingDown, ShieldAlert, AlertTriangle, ChevronRight, Copy, Check } from '../icons/AppIcons';
 import { getFamilyMemberConfig } from '../../utils/familyMemberConfig';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { useToastActions } from '../../contexts/ToastContext';
 import MobileAssetRegistry from '../ui/MobileAssetRegistry';
 import AppBadge from '../ui/AppBadge';
 import EmptyState from '../EmptyState';
+import Modal from '../Modal';
 
 interface TaxHarvestingViewProps {
   portfolio: Portfolio | null;
@@ -37,8 +39,118 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
   const taxData = React.useMemo(() => calculateTaxHarvesting(holdings), [holdings]);
 
   const isMobile = useIsMobile();
-  const [mobileSearch, setMobileSearch] = React.useState('');
-  const [mobileFilter, setMobileFilter] = React.useState('all');
+  const { addToast } = useToastActions();
+  const [mobileSearch, setMobileSearch] = useState('');
+  const [mobileFilter, setMobileFilter] = useState('all');
+  const [selectedOpportunity, setSelectedOpportunity] = useState<TaxHarvestingDetails | null>(null);
+  const [copiedPlan, setCopiedPlan] = useState(false);
+
+  const handleOpenHarvest = (opp: TaxHarvestingDetails) => {
+    setCopiedPlan(false);
+    setSelectedOpportunity(opp);
+  };
+
+  const handleCopyHarvestPlan = async (opp: TaxHarvestingDetails) => {
+    const loss = Math.abs(opp.unrealizedPnL);
+    const rate = opp.isDebtOrGold ? 0.30 : opp.isLTCG ? 0.125 : 0.20;
+    const taxSaved = loss * rate;
+    const category = opp.isDebtOrGold ? 'Slab Rate' : opp.isLTCG ? 'LTCG (12.5%)' : 'STCG (20%)';
+    const owner = opp.holding.portfolio_label || opp.holding.portfolio_name || 'Family';
+    const summary = `Tax Harvest Plan — ${opp.holding.ticker} (${owner}): Sell ${opp.holding.qty} units (~${formatINR(opp.holding.currentValue)}) to realize ${formatINR(loss)} ${category} loss and offset up to ${formatINR(taxSaved)} in FY25-26 tax.`;
+
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedPlan(true);
+      addToast('Harvest plan copied to clipboard', 'success');
+      setTimeout(() => setCopiedPlan(false), 2000);
+    } catch {
+      addToast('Unable to copy automatically', 'info');
+    }
+  };
+
+  const renderHarvestModal = () => {
+    if (!selectedOpportunity) return null;
+    const opp = selectedOpportunity;
+    const loss = Math.abs(opp.unrealizedPnL);
+    const ratePct = opp.isDebtOrGold ? 30 : opp.isLTCG ? 12.5 : 20;
+    const taxSaved = loss * (ratePct / 100);
+    const categoryLabel = opp.isDebtOrGold ? 'Slab Rate (Debt/Gold)' : opp.isLTCG ? 'LTCG (12.5%)' : 'STCG (20%)';
+    const setOffRule = opp.isDebtOrGold
+      ? 'Slab-rate short-term capital losses can be set off against eligible capital gains per Income Tax Act rules.'
+      : opp.isLTCG
+      ? 'Section 70 Rule: Long-Term Capital Loss (LTCL) can offset Long-Term Capital Gains (LTCG) only.'
+      : 'Section 70 Rule: Short-Term Capital Loss (STCL) can offset both STCG (20%) and LTCG (12.5%).';
+
+    return (
+      <Modal
+        isOpen={Boolean(selectedOpportunity)}
+        onClose={() => setSelectedOpportunity(null)}
+        title={`Harvest Tax Loss — ${opp.holding.ticker}`}
+        maxWidth="max-w-md"
+      >
+        <div className="p-5 space-y-4">
+          <div className="p-3.5 rounded-[var(--radius-medium)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                  {opp.holding.stockName || opp.holding.ticker}
+                </p>
+                <p className="text-xs text-[var(--text-tertiary)]">
+                  {opp.holding.qty} shares • {opp.holding.portfolio_label || opp.holding.portfolio_name || 'Family'}
+                </p>
+              </div>
+              <AppBadge variant={opp.isLTCG ? 'info' : opp.isDebtOrGold ? 'warning' : 'negative'}>
+                {categoryLabel}
+              </AppBadge>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
+              <div>
+                <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase block">Value</span>
+                <span className="font-bold text-[var(--text-primary)] tnum">{formatINR(opp.holding.currentValue)}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase block">Realizable Loss</span>
+                <span className="font-bold text-[var(--negative)] tnum">-{formatINR(loss)}</span>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase block">Est. Tax Saved</span>
+                <span className="font-bold text-[var(--positive)] tnum">~{formatINR(taxSaved)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-[var(--radius-medium)] bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/25 text-xs text-[var(--text-secondary)] space-y-1">
+            <p className="font-bold text-[var(--accent-blue)]">Execution Checklist</p>
+            <p>{setOffRule}</p>
+          </div>
+
+          <div className="p-3 rounded-[var(--radius-medium)] bg-[var(--warning-soft)] border border-[var(--warning)]/30 flex items-start gap-2 text-xs text-[var(--warning)]">
+            <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+            <span>Execute sell order before March 31 and avoid immediate same-day wash-sale churn unless re-establishing cost basis deliberately.</span>
+          </div>
+
+          <div className="flex items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => { void handleCopyHarvestPlan(opp); }}
+              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[var(--radius-medium)] bg-[var(--positive)] hover:opacity-95 text-white text-xs font-bold ios-press cursor-pointer"
+            >
+              {copiedPlan ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              <span>{copiedPlan ? 'Copied Plan' : 'Copy Trade Plan'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedOpportunity(null)}
+              className="min-h-[44px] px-4 py-2.5 rounded-[var(--radius-medium)] border border-[var(--border-subtle)] bg-[var(--surface-secondary)] text-[var(--text-primary)] text-xs font-bold hover:bg-[var(--surface-tertiary)] ios-press cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </Modal>
+    );
+  };
 
   const filteredOpportunities = React.useMemo(() => {
     let opps = taxData.opportunities;
@@ -69,7 +181,8 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
     ];
 
     return (
-      <MobileAssetRegistry
+      <>
+        <MobileAssetRegistry
         title="Tax Harvesting"
         question="How much loss can be harvested?"
         heroValue={formatINR(taxData.harvestableLosses)}
@@ -108,7 +221,7 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
           />
         }
       >
-        <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+        <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
           {filteredOpportunities.map((opp) => {
             const memberName = opp.holding.portfolio_label || opp.holding.portfolio_name;
             const tag = opp.isDebtOrGold ? 'Slab' : opp.isLTCG ? 'LTCG' : 'STCG';
@@ -121,8 +234,8 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
                 className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press hover:bg-[var(--surface-secondary)]/50 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-rose-500/15 text-rose-600 dark:text-rose-400">
-                    <TrendingDown size={18} />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[var(--negative-soft)] text-[var(--negative)]">
+                    <TrendingDown size={18} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -145,17 +258,18 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
                     <div className="text-sm font-bold text-[var(--negative)] tnum">
                       -{formatINR(loss)}
                     </div>
-                    <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tnum mt-0.5">
+                    <div className="text-xs font-semibold text-[var(--positive)] tnum mt-0.5">
                       Save ~{formatINR(taxSaved)}
                     </div>
                   </div>
                   <button
                     type="button"
+                    onClick={() => handleOpenHarvest(opp)}
                     aria-label={`Harvest tax loss for ${opp.holding.ticker}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-[var(--radius-small)] bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 shadow-xs ios-press cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-xs font-bold rounded-[var(--radius-small)] bg-[var(--positive)] text-white hover:opacity-90 active:scale-95 shadow-sm ios-press cursor-pointer shrink-0 touch-manipulation"
                   >
                     <span>Harvest</span>
-                    <ChevronRight size={12} />
+                    <ChevronRight size={12} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -163,6 +277,8 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
           })}
         </div>
       </MobileAssetRegistry>
+      {renderHarvestModal()}
+      </>
     );
   }
 
@@ -172,7 +288,7 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
       <div className="apple-card p-2.5 sm:p-3.5 bg-[var(--surface)] border border-[var(--border-subtle)] space-y-2 sm:space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-2 sm:pb-2.5">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-[var(--radius-small)] bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-[var(--radius-small)] bg-[var(--accent-violet)]/15 text-[var(--accent-violet)] border border-[var(--accent-violet)]/30 flex items-center justify-center shrink-0">
               <TrendingDown size={15} />
             </div>
             <div className="min-w-0">
@@ -180,7 +296,7 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
                 <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">
                   Tax Loss Harvesting &amp; Optimization
                 </h3>
-                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:py-0.5 rounded-[var(--radius-pill)] bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/30 uppercase tracking-wider shrink-0">
+                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:py-0.5 rounded-[var(--radius-pill)] bg-[var(--accent-violet)]/15 text-[var(--accent-violet)] border border-[var(--accent-violet)]/30 uppercase tracking-wider shrink-0">
                   {portfolio ? portfolio.label : 'Combined'}
                 </span>
               </div>
@@ -242,7 +358,8 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
           </div>
         </div>
         <div className="mt-3 p-2.5 bg-[var(--warning-soft)] border border-[var(--warning)]/30 rounded-[var(--radius-medium)] flex items-center gap-2">
-          <span className="text-[var(--warning)] text-xs sm:text-sm font-semibold">⚠️ Wash Sale Alert: Re-buying sold stock within 30 days may disallow tax loss benefit</span>
+          <AlertTriangle size={15} className="text-[var(--warning)] shrink-0" aria-hidden="true" />
+          <span className="text-[var(--warning)] text-xs sm:text-sm font-semibold">Wash Sale Alert: Re-buying sold stock within 30 days may disallow tax loss benefit</span>
         </div>
       </div>
 
@@ -323,9 +440,10 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
                       ) : <div />}
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] px-3 py-1.5 rounded-[var(--radius-small)] shadow-xs transition-all cursor-pointer select-none ios-press"
+                        onClick={() => handleOpenHarvest(opp)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[var(--positive)] hover:opacity-90 active:scale-[0.98] px-3 py-2 min-h-[44px] rounded-[var(--radius-small)] shadow-sm transition-all cursor-pointer select-none ios-press"
                       >
-                        <TrendingDown size={13} />
+                        <TrendingDown size={13} aria-hidden="true" />
                         <span>Harvest Opportunity</span>
                       </button>
                     </div>
@@ -405,10 +523,11 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
                         <td className="px-4 py-3 text-center">
                           <button
                             type="button"
+                            onClick={() => handleOpenHarvest(opp)}
                             aria-label={`Harvest tax loss for ${opp.holding.ticker}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] px-3 py-1 rounded-[var(--radius-small)] shadow-xs transition-all cursor-pointer select-none ios-press"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[var(--positive)] hover:opacity-90 active:scale-[0.98] px-3 py-1.5 rounded-[var(--radius-small)] shadow-sm transition-all cursor-pointer select-none ios-press"
                           >
-                            <TrendingDown size={12} />
+                            <TrendingDown size={12} aria-hidden="true" />
                             <span>Harvest</span>
                           </button>
                         </td>
@@ -425,6 +544,7 @@ export default function TaxHarvestingView({ portfolio, portfolios }: TaxHarvesti
       <div className="mt-6 text-center text-xs text-[var(--text-secondary)] font-medium leading-relaxed px-4">
         {TAX_DISCLAIMER}
       </div>
+      {renderHarvestModal()}
     </div>
   );
 }

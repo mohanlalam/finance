@@ -161,7 +161,7 @@ function MobileHomeSummary({
         subtext: `${rdCount} Accounts`,
         returnBadge: breakdown.rd > 0 ? calcShare(breakdown.rd) : null,
         icon: ICON_RD,
-        accentColor: 'bg-[#c2410c]',
+        accentColor: 'bg-[var(--asset-rd)]',
       },
       {
         id: 'sip' as const,
@@ -296,7 +296,7 @@ function MobileHomeSummary({
 
       {/* ── Portfolio Member Breakdown ── */}
       {activePortfolio === null && memberSummaries.length > 0 && (
-        <div className="rounded-[var(--radius-large)] border border-[var(--border-subtle)] bg-[var(--surface)] p-3.5 shadow-xs space-y-2.5 apple-card">
+        <div className="rounded-[var(--radius-large)] border border-[var(--border-subtle)] bg-[var(--surface)] p-3.5 shadow-sm space-y-2.5 apple-card">
           <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider block">
             Family Breakdown
           </span>

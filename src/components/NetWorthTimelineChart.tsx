@@ -454,7 +454,7 @@ export default function NetWorthTimelineChart({
             onClick={() => setSeriesMode('total')}
             className={`px-2.5 py-1 rounded-[var(--radius-small)] font-bold text-xs transition-all ios-press shrink-0 flex items-center gap-1.5 ${
               seriesMode === 'total'
-                ? 'bg-[var(--accent-blue)] text-white shadow-xs'
+                ? 'bg-[var(--accent-blue)] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
             }`}
           >
@@ -466,7 +466,7 @@ export default function NetWorthTimelineChart({
             onClick={() => setSeriesMode('both')}
             className={`px-2.5 py-1 rounded-[var(--radius-small)] font-bold text-xs transition-all ios-press shrink-0 flex items-center gap-1.5 ${
               seriesMode === 'both'
-                ? 'bg-[var(--text-primary)] text-[var(--surface)] shadow-xs'
+                ? 'bg-[var(--text-primary)] text-[var(--surface)] shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
             }`}
           >
@@ -478,7 +478,7 @@ export default function NetWorthTimelineChart({
             onClick={() => setSeriesMode('stocks')}
             className={`px-2.5 py-1 rounded-[var(--radius-small)] font-bold text-xs transition-all ios-press shrink-0 flex items-center gap-1.5 ${
               seriesMode === 'stocks'
-                ? 'bg-[var(--accent-blue)] text-white shadow-xs'
+                ? 'bg-[var(--accent-blue)] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
             }`}
           >
@@ -490,7 +490,7 @@ export default function NetWorthTimelineChart({
             onClick={() => setSeriesMode('fd')}
             className={`px-2.5 py-1 rounded-[var(--radius-small)] font-bold text-xs transition-all ios-press shrink-0 flex items-center gap-1.5 ${
               seriesMode === 'fd'
-                ? 'bg-[var(--cyan,#06b6d4)] text-white shadow-xs'
+                ? 'bg-[var(--cyan,#06b6d4)] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
             }`}
           >
@@ -511,7 +511,7 @@ export default function NetWorthTimelineChart({
       <div className="relative w-full flex-1 min-h-[210px] mt-2">
         {history.length < 2 && (
           <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 bg-[var(--surface)]/90 backdrop-blur-md rounded-[var(--radius-pill)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] shadow-xs border border-[var(--border-subtle)]">
+            <span className="inline-flex items-center gap-1.5 bg-[var(--surface)]/90 backdrop-blur-md rounded-[var(--radius-pill)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] shadow-sm border border-[var(--border-subtle)]">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-blue)] animate-pulse" />
               Projected Trajectory (Preview)
             </span>

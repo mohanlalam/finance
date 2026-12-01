@@ -72,7 +72,7 @@ export const MobileAssetRegistry: React.FC<MobileAssetRegistryProps> = memo(({
   return (
     <div className="space-y-3 md:hidden pb-28">
       {/* ── 1. Hero Primary Question Card ── */}
-      <div className="hero-networth-card rounded-[var(--radius-large)] p-3.5 space-y-2.5 shadow-xs">
+      <div className="hero-networth-card rounded-[var(--radius-large)] p-3.5 space-y-2.5 shadow-sm">
         {/* Row 1: Title & Badge */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -157,7 +157,7 @@ export const MobileAssetRegistry: React.FC<MobileAssetRegistryProps> = memo(({
                 onClick={() => onSelectFilter(opt.id)}
                 className={`px-3 py-2 min-h-[44px] rounded-[var(--radius-small)] text-xs font-bold transition-all shrink-0 ios-press touch-manipulation cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[var(--surface)] text-[var(--accent-blue)] shadow-xs border border-[var(--border-subtle)]'
+                    ? 'bg-[var(--surface)] text-[var(--accent-blue)] shadow-sm border border-[var(--border-subtle)]'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -189,7 +189,7 @@ export const MobileAssetRegistry: React.FC<MobileAssetRegistryProps> = memo(({
             value={searchValue || ''}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder || 'Search...'}
-            className="w-full h-11 pl-9 pr-9 rounded-[var(--radius-medium)] bg-[var(--surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)] transition-all shadow-xs"
+            className="w-full h-11 pl-9 pr-9 rounded-[var(--radius-medium)] bg-[var(--surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)] transition-all shadow-sm"
           />
           {searchValue && (
             <button

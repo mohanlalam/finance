@@ -85,7 +85,7 @@ export const HoldingDetailDrawer: React.FC<HoldingDetailDrawerProps> = ({
     <div className="fixed inset-0 z-[9999] flex items-end sm:items-stretch justify-center sm:justify-end" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-[var(--backdrop-overlay)] backdrop-blur-xs transition-opacity duration-300 animate-fade-in"
+        className="fixed inset-0 bg-[var(--backdrop-overlay)] backdrop-blur-[2px] transition-opacity duration-300 animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />

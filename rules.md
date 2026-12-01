@@ -33,9 +33,10 @@
    - Urgent operational events (insurance renewals within 30 days, overdue deposits, tax-loss harvest opportunities) must visually lead over generic edit/delete controls.
    - On the Tax Harvesting view, the Floating Add Menu (`+`) is hidden to eliminate visual competition with "Harvest" buttons.
 6. **Bottom Dock & Safe-Area Clearance**:
-   - Content containers must reserve `pb-28` (112px) list padding. The FAB must float at `bottom-[calc(5rem+env(safe-area-inset-bottom,0px))]`, clearing the 58px bottom dock with a 16px safety gap on all devices.
-7. **Accessible Motion & Focus Invariant**:
+   - Content containers must reserve `pb-28` (112px) list padding. The FAB (`w-[50px] h-[50px]`) must float at `bottom-[calc(6.75rem+env(safe-area-inset-bottom,0px))]`, clearing the `68px`-row floating dock cleanly on all devices.
+7. **Accessible Motion, Focus & Interactive Sibling Controls**:
    - All interactive UI sheets and navigation components must respect `prefers-reduced-motion: reduce` by suppressing spring-bounce transitions. Modals and drawers must trap focus while open and restore focus to trigger elements upon dismissal.
+   - Never nest `<button>` elements inside a clickable `<div role="button">` (WCAG 4.1.2). Mobile list rows with secondary Delete/Action buttons must render separate sibling `<button type="button">` elements inside a non-interactive container.
 
 ---
 
@@ -54,9 +55,9 @@
 6. **Anti-Emoji Policy in UI Code**:
    - Never render raw emojis in UI markup, buttons, headers, or alt text. Replace symbols with high-quality SVG icons from `AppIcons.tsx` or clean Unicode typographical primitives (`•`).
 7. **Tailwind CSS v3 Syntax Lock**:
-   - The project is strictly pinned to Tailwind CSS v3 (`^3.4.1`). Never introduce Tailwind v4-only configuration or syntax.
+   - The project is strictly pinned to Tailwind CSS v3 (`^3.4.1`). Never introduce Tailwind v4-only syntax (`shadow-xs`, `backdrop-blur-xs`, decimal spacing like `w-12.5`, or nonexistent `border-slate-850`).
 8. **Viewport Height Stability**:
-   - Use `min-h-[100dvh]` instead of `h-screen` for full-height screen sections to prevent layout thrashing on mobile browsers (iOS Safari dynamic toolbar).
+   - Use `min-h-[100dvh]` instead of `min-h-screen` or `h-screen` for full-height screen sections to prevent layout thrashing on mobile browsers (iOS Safari dynamic toolbar).
 9. **Liquid Glass Specular Highlight**:
    - All elevated/translucent cards (`.apple-card`, `.antigravity-card`, `.hero-networth-card`) and pills must incorporate the 1px specular inner refraction highlight (`inset 0 1px 0 rgba(255, 255, 255, 0.08)`) simulating physical glass edges.
 
@@ -91,7 +92,7 @@
      ```
      This command sequentially runs `eslint .`, `tsc --noEmit -p tsconfig.app.json`, `tsc --noEmit -p tsconfig.node.json`, `vitest run`, and `vite build`. All steps must exit with code 0.
 2. **100% Test Pass Invariant**:
-   - All 56 test suites and 350+ test cases must pass with zero failures.
+   - All 55 test suites and 309 test cases must pass with zero failures.
 3. **Environment Isolation for Node/Vitest**:
    - Browser storage APIs (`indexedDB`, `localStorage`, `Notification`) must always be wrapped in safety guards (`typeof indexedDB === 'undefined'`) with in-memory fallbacks so tests execute deterministically in Node.js test runners.
 4. **Clean-Slate Screenshot Protocol**:

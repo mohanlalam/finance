@@ -67,7 +67,7 @@ export function SIPFormFields({
             type="button"
             onClick={onValidateScheme}
             disabled={isValidatingScheme}
-            className="bg-[var(--accent-blue)] hover:opacity-90 text-white text-xs font-semibold px-4 min-h-[40px] rounded-[var(--radius-medium)] transition-all disabled:opacity-50 shrink-0 ios-press shadow-xs cursor-pointer flex items-center justify-center"
+            className="bg-[var(--accent-blue)] hover:opacity-90 text-white text-xs font-semibold px-4 min-h-[40px] rounded-[var(--radius-medium)] transition-all disabled:opacity-50 shrink-0 ios-press shadow-sm cursor-pointer flex items-center justify-center"
           >
             {isValidatingScheme ? 'Validating...' : 'Fetch Fund'}
           </button>

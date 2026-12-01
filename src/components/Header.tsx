@@ -325,7 +325,7 @@ function Header({
                                 <button
                                   type="button"
                                   onClick={() => onDismissAlert(alert.id)}
-                                  className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-1 rounded hover:bg-[var(--surface-secondary)] transition-colors opacity-0 group-hover:opacity-100 cursor-pointer shrink-0"
+                                  className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-1 rounded hover:bg-[var(--surface-secondary)] transition-colors opacity-60 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 cursor-pointer shrink-0"
                                   title="Dismiss alert"
                                   aria-label="Dismiss alert"
                                 >

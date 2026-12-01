@@ -1,6 +1,6 @@
 # 🧠 Architectural Memory & Engineering Lessons — Family Portfolio Tracker
 
-**Document Version**: 3.4  
+**Document Version**: 3.5  
 **Purpose**: Persistent engineering memory, incident post-mortems, and architectural decision records (ADRs).  
 **Protocol**: After any bug fix, user correction, or major architectural decision, append an entry to prevent regression.  
 
@@ -30,7 +30,7 @@
 
 ### ADR-005: Liquid Glass Suspended Navigation with Concentric Inner Lens
 - **Context**: Grounded bottom bars consumed excessive vertical screen height and clashed with modern bezel-less mobile displays.
-- **Decision**: Built a suspended floating island dock (`58px` height, `29px` radius, `4px` inset) with an internal `25px` frosted glass capsule matching outer curvatures.
+- **Decision**: Built a suspended floating island dock (`420px` max width, `68px` inner tab row height, `var(--radius-pill)` curvature) with internal `24px`-radius frosted glass capsules (`60px` height) matching outer curvatures.
 - **Consequence**: Native iOS feel, 65% vertical screen savings, and zero layout thrashing via per-container `WeakMap` scroll tracking.
 
 ### ADR-006: Strict Mobile Rhythm & Two-Metric Cap
@@ -61,7 +61,12 @@
 ### ADR-011: Exchange-Reported Day Extremes & Mobile Hero De-densification
 - **Context**: Client-side session tracking of intraday peaks was fragile when opening the app post-market hours, while attempting to display multiple intraday range badges overcrowded the mobile hero card.
 - **Decision**: Plumbed official exchange-reported `dayHigh`, `dayLow`, and `prevClose` directly through the market data layer for backend accuracy, while intentionally removing extra intraday high/low badges from `MobileHomeSummary` to strictly preserve the 2-metric secondary cap and clean visual hierarchy.
-- **Consequence**: Accurate underlying valuation data without mobile UI bloat; 100% test pass rate across all 56 test suites (350 tests).
+- **Consequence**: Accurate underlying valuation data without mobile UI bloat; 100% test pass rate across all 55 test suites (309 tests).
+
+### ADR-012: UI Design Audit Remediation (Tailwind v3 Lock, WCAG 4.1.2 & Tax Harvest Modal)
+- **Context**: A full UI design audit found uncompiled Tailwind v4 utility classes (`shadow-xs`, `backdrop-blur-xs`, `w-12.5`, `border-slate-850`), dead CTA buttons in `TaxHarvestingView`, WCAG 4.1.2 nested `<button>` inside `<div role="button">` across 7 mobile registries, residual raw UI emojis, `PieChart` desktop legend truncation at `xl:`, and `100vh` mobile viewport bounce (`min-h-screen`).
+- **Decision**: Replaced all Tailwind v4 utilities with v3-compiled classes across 40+ files; refactored all 7 mobile list registries to sibling `<button type="button">` architecture with `44px+` touch targets; wired all 3 Tax Harvesting CTAs to an interactive FY25-26 trade-plan `<Modal>`; purged raw UI emojis in favor of zero-dependency `AppIcons.tsx` SVGs; adjusted `PieChart` wrapping to `lg:flex-col 2xl:flex-row`; tokenized theme colors via `src/index.css`; and migrated full-page wrappers to `min-h-[100dvh]`.
+- **Consequence**: All CSS utilities compile cleanly in Tailwind v3.4.1, zero dead UI CTAs remain, full WCAG 4.1.2 interactive nesting compliance is achieved, and desktop Donut legends render cleanly without truncation.
 
 ---
 

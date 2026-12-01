@@ -158,8 +158,9 @@ export default function FloatingAddMenu({
           {/* Header Row */}
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--border-subtle)] gap-2">
             <div>
-              <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
-                <span aria-hidden="true">✨</span> Quick Add Asset
+              <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles size={13} className="text-[var(--accent-blue)]" aria-hidden="true" />
+                <span>Quick Add Asset</span>
               </h4>
               <p className="text-[11px] text-[var(--text-tertiary)]">Select category to add to portfolio</p>
             </div>
@@ -170,7 +171,7 @@ export default function FloatingAddMenu({
               <button
                 type="button"
                 onClick={() => changePosition('left')}
-                className={`px-3 py-1 min-h-[36px] rounded-[var(--radius-small)] font-bold transition-colors ios-press touch-manipulation cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${position === 'left' ? 'bg-[var(--accent-blue)] text-white shadow-xs' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`}
+                className={`px-3 py-1 min-h-[36px] rounded-[var(--radius-small)] font-bold transition-colors ios-press touch-manipulation cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${position === 'left' ? 'bg-[var(--accent-blue)] text-white shadow-sm' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`}
                 title="Dock button on Left"
                 aria-checked={position === 'left'}
                 role="radio"
@@ -180,7 +181,7 @@ export default function FloatingAddMenu({
               <button
                 type="button"
                 onClick={() => changePosition('right')}
-                className={`px-3 py-1 min-h-[36px] rounded-[var(--radius-small)] font-bold transition-colors ios-press touch-manipulation cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${position === 'right' ? 'bg-[var(--accent-blue)] text-white shadow-xs' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`}
+                className={`px-3 py-1 min-h-[36px] rounded-[var(--radius-small)] font-bold transition-colors ios-press touch-manipulation cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${position === 'right' ? 'bg-[var(--accent-blue)] text-white shadow-sm' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`}
                 title="Dock button on Right"
                 aria-checked={position === 'right'}
                 role="radio"
@@ -253,7 +254,7 @@ export default function FloatingAddMenu({
           }}
           aria-label="Open quick add menu"
           aria-expanded={isOpen}
-          className="min-w-[50px] min-h-[50px] w-12.5 h-12.5 rounded-full bg-[var(--accent-blue)] text-white flex items-center justify-center shadow-[0_6px_20px_rgba(59,130,246,0.4)] ios-press transition-all outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:ring-offset-2 cursor-pointer active:scale-90"
+          className="min-w-[50px] min-h-[50px] w-[50px] h-[50px] rounded-full bg-[var(--accent-blue)] text-white flex items-center justify-center shadow-[0_6px_20px_rgba(59,130,246,0.4)] ios-press transition-all outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:ring-offset-2 cursor-pointer active:scale-90"
         >
           <Plus size={24} aria-hidden="true" />
         </button>

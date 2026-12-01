@@ -10,7 +10,7 @@ import { useIsMutating, usePortfolioEntities } from '../../contexts/PortfolioCon
 import { useToastActions } from '../../contexts/ToastContext';
 import { useAssetModal } from '../../hooks/useAssetModal';
 import { useAssetFilterSort } from '../../hooks/useAssetFilterSort';
-import { RotateCw, Coins, Check, Plus, ChevronRight, Trash2 } from '../icons/AppIcons';
+import { RotateCw, Coins, Check, Plus, ChevronRight, Trash2, Pencil } from '../icons/AppIcons';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import MobileAssetRegistry from '../ui/MobileAssetRegistry';
 import AppBadge from '../ui/AppBadge';
@@ -328,7 +328,10 @@ export function GoldHoldingView({
                 setIsEditingRate(true);
               }}
             >
-              24K: {formatINR(rates.rate24kPerGram)}/g ✎
+              <span className="inline-flex items-center gap-1">
+                24K: {formatINR(rates.rate24kPerGram)}/g
+                <Pencil size={10} aria-hidden="true" />
+              </span>
             </AppBadge>
           }
           secondaryMetrics={[
@@ -363,7 +366,7 @@ export function GoldHoldingView({
             />
           }
         >
-          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
             {displayHoldings.map((holding) => {
               const w = Number(holding.weight_grams) || 0;
               const rawVal = Number(holding.current_valuation) || 0;
@@ -377,33 +380,28 @@ export function GoldHoldingView({
               return (
                 <div
                   key={holding.id}
-                  onClick={() => openEdit(holding)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openEdit(holding);
-                    }
-                  }}
-                  className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                  className="p-3.5 flex items-center justify-between gap-2 min-h-[56px] hover:bg-[var(--surface-secondary)]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                      <Coins size={18} />
+                  <button
+                    type="button"
+                    onClick={() => openEdit(holding)}
+                    className="flex items-center justify-between gap-3 min-w-0 flex-1 text-left ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[var(--warning-soft)] text-[var(--warning)]">
+                        <Coins size={18} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-tight">
+                          {holding.item_name}
+                        </h4>
+                        <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
+                          {holding.purity} • {w}g ({(w / 11.6638).toFixed(2)} tola)
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-tight">
-                        {holding.item_name}
-                      </h4>
-                      <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
-                        {holding.purity} • {w}g ({(w / 11.6638).toFixed(2)} tola)
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div className="text-sm font-bold text-[var(--text-primary)] tnum">
                         {formatINR(val)}
                       </div>
@@ -413,19 +411,19 @@ export function GoldHoldingView({
                         </div>
                       )}
                     </div>
+                  </button>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDeleteItem(holding);
-                      }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
+                      onClick={() => setConfirmDeleteItem(holding)}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
                       title="Delete Gold Holding"
                       aria-label={`Delete ${holding.item_name}`}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
-                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0" />
+                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0 pointer-events-none" aria-hidden="true" />
                   </div>
                 </div>
               );
@@ -502,7 +500,7 @@ export function GoldHoldingView({
                   <button
                     type="button"
                     onClick={handleSaveRate}
-                    className="px-3.5 py-1.5 rounded-[var(--radius-small)] bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-colors shadow-xs cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[var(--radius-small)] bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-colors shadow-sm cursor-pointer"
                   >
                     Save Rate
                   </button>
@@ -554,7 +552,7 @@ export function GoldHoldingView({
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[9px] sm:text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400">24K (99.9%)</span>
-                <span className="text-[8px] text-[var(--text-tertiary)]">✎</span>
+                <Pencil size={9} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
               </div>
               <p className="text-[11px] sm:text-xs font-bold text-[var(--text-primary)] tnum mt-0.2 sm:mt-0.5">
                 {formatINR(rates.rate24kPerGram)}<span className="text-[9px] sm:text-[10px] font-normal text-[var(--text-tertiary)]">/g</span>
@@ -586,7 +584,7 @@ export function GoldHoldingView({
             <button
               type="button"
               onClick={openAdd}
-              className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-xs ios-press cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-sm ios-press cursor-pointer shrink-0"
             >
               <Plus size={13} />
               Add Gold
@@ -665,7 +663,7 @@ export function GoldHoldingView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-amber-500 ring-1 ring-amber-500/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-amber-500 ring-1 ring-amber-500/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-amber-500/40'
                     }`}
                     title={`Click to filter ${m.label}'s gold holdings`}
@@ -783,7 +781,7 @@ export function GoldHoldingView({
                 <button
                   type="button"
                   onClick={handleSaveRate}
-                  className="px-4 py-1.5 text-xs font-bold rounded-[var(--radius-small)] bg-[var(--warning)] hover:opacity-90 text-white shadow-xs transition-opacity flex items-center gap-1.5 ios-press cursor-pointer"
+                  className="px-4 py-1.5 text-xs font-bold rounded-[var(--radius-small)] bg-[var(--warning)] hover:opacity-90 text-white shadow-sm transition-opacity flex items-center gap-1.5 ios-press cursor-pointer"
                 >
                   <Check size={14} />
                   <span>Save Rate</span>
@@ -997,7 +995,7 @@ export function GoldHoldingView({
                 <button
                   type="button"
                   onClick={handleSaveRate}
-                  className="px-3.5 py-1.5 rounded-[var(--radius-small)] bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-colors shadow-xs cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-[var(--radius-small)] bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-colors shadow-sm cursor-pointer"
                 >
                   Save Rate
                 </button>

@@ -126,7 +126,7 @@ export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDi
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-[var(--radius-small)] text-xs font-bold transition-all shrink-0 touch-manipulation outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:ring-offset-1 cursor-pointer ${
                   isActive
-                    ? 'bg-[var(--accent-blue)] text-white shadow-xs'
+                    ? 'bg-[var(--accent-blue)] text-white shadow-sm'
                     : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
                 }`}
               >
@@ -168,11 +168,11 @@ export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDi
               return (
                 <div
                   key={alert.id}
-                  className={`flex flex-col rounded-xl border p-3.5 shadow-xs relative transition-all ${cfg.bg} ${cfg.border} ${cfg.color}`}
+                  className={`flex flex-col rounded-xl border p-3.5 shadow-sm relative transition-all ${cfg.bg} ${cfg.border} ${cfg.color}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex gap-3">
-                      <div className="mt-0.5 w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] flex items-center justify-center shadow-xs shrink-0">
+                      <div className="mt-0.5 w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] flex items-center justify-center shadow-sm shrink-0">
                         {cfg.icon}
                       </div>
                       <div className="min-w-0">
@@ -226,7 +226,7 @@ export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDi
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 min-h-[44px] py-2.5 text-xs font-bold text-center bg-[var(--accent-blue)] hover:brightness-110 active:scale-95 text-white rounded-[var(--radius-medium)] ios-press transition-all shadow-xs cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
+            className="flex-1 min-h-[44px] py-2.5 text-xs font-bold text-center bg-[var(--accent-blue)] hover:brightness-110 active:scale-95 text-white rounded-[var(--radius-medium)] ios-press transition-all shadow-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
           >
             Back to Dashboard
           </button>

@@ -257,7 +257,7 @@ export default function StocksView({
             </span>
             <button
               onClick={onAddHoldingClick}
-              className="flex items-center gap-1.5 bg-[var(--accent-blue)] hover:brightness-110 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-xs ios-press cursor-pointer"
+              className="flex items-center gap-1.5 bg-[var(--accent-blue)] hover:brightness-110 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-sm ios-press cursor-pointer"
             >
               <Plus size={13} />
               Add Holding
@@ -329,7 +329,7 @@ export default function StocksView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-sky-500 ring-1 ring-sky-500/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-sky-500 ring-1 ring-sky-500/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-sky-500/40'
                     }`}
                     title={`Click to filter ${m.label}'s stock holdings`}

@@ -12,7 +12,7 @@ The project's authoritative documentation is organized across 6 standardized fil
 2. **[`Architecture.md`](Architecture.md)** — System Architecture & Technical Specs (Clean Architecture, Repositories, Caching, Threat Model)
 3. **[`Design.md`](Design.md)** — Design System & Visual Specification (Tokens, Cyber-Zen & Liquid Glass, Mobile Contract)
 4. **[`rules.md`](rules.md)** — Engineering Standards, Coding Guidelines & "Do Not Regress" Rules
-5. **[`task.md`](task.md)** — Project Roadmap, Active Tasks & 36-Screen Visual QA Checklist
+5. **[`task.md`](task.md)** — Project Roadmap, Active Tasks & 46-Screen Visual QA Checklist
 6. **[`memory.md`](memory.md)** — Architectural Decision Records (ADRs) & Engineering Lessons Learned
 7. **[`.agents/skills/front-end-design/SKILL.md`](.agents/skills/front-end-design/SKILL.md)** — High-Agency Frontend Design Taste Skill (Anti-Generic Layouts, Bento 2.0, Liquid Glass Refraction)
 
@@ -23,13 +23,13 @@ The project's authoritative documentation is organized across 6 standardized fil
 ### 🌌 Antigravity Cyber-Zen UI & Visual Experience
 - **Weightless Suspension & Zero-G Atmosphere** — Replaces grounded footers with atmospheric suspension over a deep cosmic void (`#040711`) layered with multi-point ambient radial nebula meshes (cyan `#06b6d4`, celestial violet `#a855f7`, and emerald aura `#10b981`).
 - **Glassmorphic Floating Surfaces** — Translucent cards with `backdrop-blur-2xl`, 1px luminous edge highlights, and zero-G hover ascension.
-- **Liquid Glass Floating Island Navigation** — Elevated floating pill tab bar (`blur(20px) saturate(1.8)`, `max-width: 440px`, height `58px`, `border-radius: 29px`, uniform `4px` inset padding) lifted off the screen bottom with scroll-reactive collapse and per-container `WeakMap` scroll-position tracking. Selected tabs are highlighted by a **concentric inner lens plate** — a frosted glass capsule fitted precisely inside the pill with matching `25px` inner radius — styled with CSS Custom Property gradient optics (`--nav-glass-bg` light: rose→white→cyan, dark: magenta→navy→cyan). Monochrome unselected icons keep the dock calm; active icons switch to filled glyphs. A slide-up **More drawer** (`maxHeight: 88vh`) exposes all 7 remaining asset categories (Smart AI Import → Tax Harvesting) on categorised glass tiles, fully visible without scrolling.
+- **Liquid Glass Floating Island Navigation** — Elevated floating pill tab bar (`blur(30px) saturate(1.65)`, `max-width: 420px`, `68px` inner tab row height, `var(--radius-pill)` curvature) lifted off the screen bottom with scroll-reactive collapse and per-container `WeakMap` scroll-position tracking. Selected tabs render an asset-colored `24px`-radius frosted glass capsule wrapping both icon and label (`60px` height). Monochrome unselected icons keep the dock calm; active icons switch to filled glyphs. A slide-up **More drawer** (`maxHeight: 88vh`) exposes Smart AI Import and all 6 remaining asset categories on a clean single-column stack of glass tiles.
 
 ### 📊 Financial Analytics & Visualizations
 - **Bento 2.0 Asymmetric Dashboard Grid** — 12-column layout pairing a prominent 70% width Net Worth Timeline Hero (`lg:col-span-8`) with an agile 30% Asset Allocation Donut pillar (`lg:col-span-4`), supported by a 50/50 foundation row for Member Returns and the AI Assistant.
 - **Liquid Glass Specular Refraction** — Physical 1px inner refraction specular edges (`box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08)`) and live intraday pulsing market beacon on Today's Return.
 - **Consolidated Financial Net Worth Timeline** — Responsive SVG area chart with interactive hover cards plotting liquid/deposit historical wealth appreciation across Stocks, Fixed Deposits, RDs, and Mutual Funds.
-- **Asset Allocation Donut** — Multi-category distribution chart across Stocks, Fixed Deposits, RDs, Mutual Funds, Gold Bullion, and Real Estate with dynamic responsive flex orientation (`lg:flex-col xl:flex-row`).
+- **Asset Allocation Donut** — Multi-category distribution chart across Stocks, Fixed Deposits, RDs, Mutual Funds, Gold Bullion, and Real Estate with dynamic responsive flex orientation (`lg:flex-col 2xl:flex-row`).
 - **Live Market Data Hub** — Multi-provider quotes coordinator with automated background polling, in-memory TTL caching, and offline fallback (Yahoo Finance for equities, AMFI India for Mutual Fund NAVs, and MCX/IBJA for bullion).
 - **Tax Loss Harvesting Opportunity Finder** — Indian Income Tax FY24-25 analyzer distinguishing equity STCG (20%) / LTCG (12.5% over ₹1.25L) from debt and gold slab rates.
 - **Portfolio Comparison Bar Chart** — Side-by-side family member bar chart with animated value transitions.
@@ -56,7 +56,7 @@ The project's authoritative documentation is organized across 6 standardized fil
 ### 🔍 Search & Navigation
 - **Fuzzy Global Search Palette** — `Cmd/Ctrl + K` activated search palette with fuzzy matching across all assets, family members, and holdings.
 - **Keyboard Shortcuts** — Global hotkeys for quick asset navigation, search, and actions.
-- **Liquid Glass Floating Dock** — Suspended floating pill navigation (`58px` height, `29px` radius, `4px` uniform padding) with natural diffusion frosted glass gradient optics, concentric selected-tab lens plate (inner `25px` radius, filled active glyphs), per-container `WeakMap` scroll-collapse tracking, and a slide-up More drawer (`88vh`) with categorized glass tiles and Smart Import quick trigger.
+- **Liquid Glass Floating Dock** — Suspended floating pill navigation (`max-width: 420px`, `68px` row height, `var(--radius-pill)` curvature) with frosted glass optics, `24px`-radius active-tab capsule (filled active glyphs), per-container `WeakMap` scroll-collapse tracking, and a slide-up More drawer (`88vh`) with categorized glass tiles and Smart Import quick trigger.
 
 ---
 
@@ -247,7 +247,7 @@ project antigravity/
 │   │   ├── HoldingDetailDrawer.tsx # Responsive holding detail drawer
 │   │   ├── InsightsPanel.tsx     # Allocation, performer, and reminder insight panels
 │   │   ├── MobileAlertsView.tsx  # Mobile view display for active alerts
-│   │   ├── MobileBottomNav.tsx   # Liquid Glass v3 floating dock — 58px pill, concentric lens plate, WeakMap scroll collapse, 88vh More drawer
+│   │   ├── MobileBottomNav.tsx   # Liquid Glass v3 floating dock — 420px pill (68px row), 24px active capsule, WeakMap scroll collapse, 88vh More drawer
 │   │   ├── MobileHomeSummary.tsx  # Mobile view dashboard summary
 │   │   ├── MobileStatusBar.tsx   # Mobile fixed status bar
 │   │   ├── Modal.tsx             # Core reusable styled backdrop modal wrapper

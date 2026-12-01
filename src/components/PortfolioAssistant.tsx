@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Portfolio } from '../types/portfolio';
 import { askAssistant, AssistantResponse } from '../utils/assistant';
-import { Send, Sparkles, Trash2, Copy, Check, Bot, User, Search } from './icons/AppIcons';
+import { Send, Sparkles, Trash2, Copy, Check, Bot, User, Search, Clock, Shield, PieChart as PieChartIcon, Award, Landmark, Activity } from './icons/AppIcons';
 import ConfirmModal from './ConfirmModal';
 import { logger } from '../infrastructure/logging/logger';
 
@@ -34,7 +34,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="absolute top-2 right-2 p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-small)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--border-subtle)] shadow-xs opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:opacity-100 transition-all duration-150 z-20 touch-manipulation cursor-pointer"
+      className="absolute top-2 right-2 p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-small)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--border-subtle)] shadow-sm opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:opacity-100 transition-all duration-150 z-20 touch-manipulation cursor-pointer"
       title="Copy answer to clipboard"
       aria-label="Copy answer"
     >
@@ -86,7 +86,7 @@ const renderMarkdown = (text: string) => {
     const bodyRows = rows.slice(2) || []; // skip divider
 
     blocks.push(
-      <div key={`table-${key}`} className="overflow-x-auto my-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xs max-w-full">
+      <div key={`table-${key}`} className="overflow-x-auto my-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm max-w-full">
         <table className="min-w-full divide-y divide-[var(--border-subtle)] text-xs">
           <thead className="bg-[var(--surface-secondary)]">
             <tr>
@@ -208,9 +208,28 @@ const renderMarkdown = (text: string) => {
   return blocks;
 };
 
+type SuggestionIconKey = 'clock' | 'shield' | 'sparkles' | 'pie' | 'award' | 'landmark';
+
 interface SuggestionItem {
-  icon: string;
+  icon: SuggestionIconKey;
   label: string;
+}
+
+function renderSuggestionIcon(key: SuggestionIconKey) {
+  switch (key) {
+    case 'clock':
+      return <Clock size={12} aria-hidden="true" />;
+    case 'shield':
+      return <Shield size={12} aria-hidden="true" />;
+    case 'sparkles':
+      return <Sparkles size={12} aria-hidden="true" />;
+    case 'pie':
+      return <PieChartIcon size={12} aria-hidden="true" />;
+    case 'award':
+      return <Award size={12} aria-hidden="true" />;
+    case 'landmark':
+      return <Landmark size={12} aria-hidden="true" />;
+  }
 }
 
 function getDynamicSuggestions(portfolios: Portfolio[]): SuggestionItem[] {
@@ -226,7 +245,7 @@ function getDynamicSuggestions(portfolios: Portfolio[]): SuggestionItem[] {
     })
   );
   if (hasUpcomingFD) {
-    suggestions.push({ icon: '⏳', label: 'Show FDs maturing soon' });
+    suggestions.push({ icon: 'clock', label: 'Show FDs maturing soon' });
   }
 
   const hasUpcomingInsurance = portfolios.some(p =>
@@ -238,16 +257,16 @@ function getDynamicSuggestions(portfolios: Portfolio[]): SuggestionItem[] {
     })
   );
   if (hasUpcomingInsurance) {
-    suggestions.push({ icon: '🛡️', label: 'Upcoming insurance renewals' });
+    suggestions.push({ icon: 'shield', label: 'Upcoming insurance renewals' });
   }
 
   suggestions.push({
-    icon: '🧠',
+    icon: 'sparkles',
     label: "Sell loss stocks to fund ₹50k insurance without breaking FDs?",
   });
-  suggestions.push({ icon: '📊', label: 'What is my total asset allocation split?' });
-  suggestions.push({ icon: '🏆', label: 'Which asset gave the highest return?' });
-  suggestions.push({ icon: '💼', label: 'Show me my emergency fund coverage' });
+  suggestions.push({ icon: 'pie', label: 'What is my total asset allocation split?' });
+  suggestions.push({ icon: 'award', label: 'Which asset gave the highest return?' });
+  suggestions.push({ icon: 'landmark', label: 'Show me my emergency fund coverage' });
 
   return suggestions.slice(0, 4);
 }
@@ -265,7 +284,7 @@ const ChatMessageItem = React.memo(function ChatMessageItem({
     <div className="w-full">
       {msg.role === 'user' ? (
         <div className="flex justify-end items-end gap-2 w-full">
-          <div className="bg-[var(--accent-blue)] text-white rounded-[14px] rounded-br-[4px] px-4 py-2.5 text-xs max-w-[85%] sm:max-w-[75%] font-medium shadow-xs leading-relaxed">
+          <div className="bg-[var(--accent-blue)] text-white rounded-[14px] rounded-br-[4px] px-4 py-2.5 text-xs max-w-[85%] sm:max-w-[75%] font-medium shadow-sm leading-relaxed">
             {msg.text}
           </div>
           <div className="w-6 h-6 rounded-full bg-[var(--accent-blue-soft)] text-[var(--accent-blue)] border border-[var(--accent-blue)]/20 flex items-center justify-center shrink-0">
@@ -275,10 +294,10 @@ const ChatMessageItem = React.memo(function ChatMessageItem({
       ) : (
         <div className="flex flex-col gap-2 items-start w-full">
           <div className="flex gap-2.5 items-start w-full">
-            <div className="w-6 h-6 rounded-full bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/20 flex items-center justify-center text-[var(--accent-blue)] shrink-0 mt-0.5 shadow-xs">
+            <div className="w-6 h-6 rounded-full bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/20 flex items-center justify-center text-[var(--accent-blue)] shrink-0 mt-0.5 shadow-sm">
               <Bot size={13} />
             </div>
-            <div className="flex-1 space-y-2 bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-[14px] rounded-tl-[4px] px-4 py-3 shadow-xs relative group">
+            <div className="flex-1 space-y-2 bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-[14px] rounded-tl-[4px] px-4 py-3 shadow-sm relative group">
               {/* Tool Execution Traces Badge */}
               {msg.response?.toolsUsed && msg.response.toolsUsed.length > 0 && (
                 <div className="p-2 rounded-[var(--radius-small)] bg-[var(--surface)] border border-blue-500/25 space-y-1.5 mb-2">
@@ -290,10 +309,11 @@ const ChatMessageItem = React.memo(function ChatMessageItem({
                     {msg.response.toolsUsed.map((tool, tIdx) => (
                       <span
                         key={tIdx}
-                        className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-medium"
+                        className="inline-flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-medium"
                         title={tool.summary}
                       >
-                        🔧 {tool.toolName}
+                        <Activity size={10} className="text-[var(--accent-blue)]" aria-hidden="true" />
+                        <span>{tool.toolName}</span>
                       </span>
                     ))}
                   </div>
@@ -313,9 +333,9 @@ const ChatMessageItem = React.memo(function ChatMessageItem({
                       key={cIdx}
                       type="button"
                       onClick={() => onSelectAsset?.(chip.tab)}
-                      className="text-[10px] font-bold px-2.5 py-1 rounded-[var(--radius-pill)] bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:bg-blue-500/25 transition-all cursor-pointer ios-press"
+                      className="text-[10px] font-bold px-2.5 py-1 rounded-[var(--radius-pill)] bg-[var(--accent-blue-soft)] text-[var(--accent-blue)] border border-[var(--accent-blue)]/30 hover:opacity-85 transition-all cursor-pointer ios-press"
                     >
-                      ⚡ {chip.label} &rarr;
+                      {chip.label} &rarr;
                     </button>
                   ))}
                 </div>
@@ -329,7 +349,7 @@ const ChatMessageItem = React.memo(function ChatMessageItem({
               <p className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">Matching Asset Details:</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {msg.response.matchedAssets.map((asset, idx) => (
-                  <div key={idx} className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[8px] p-2 flex flex-col gap-0.5 text-left shadow-xs">
+                  <div key={idx} className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[8px] p-2 flex flex-col gap-0.5 text-left shadow-sm">
                     <div className="flex justify-between items-center text-[10px] font-semibold">
                       <span className="text-[var(--text-primary)] truncate pr-2">{asset.name}</span>
                       <span className="text-[var(--text-secondary)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider shrink-0 font-bold">{asset.type}</span>
@@ -474,7 +494,7 @@ export default function PortfolioAssistant({ portfolios, onSelectAsset }: Portfo
         ))}
         {isLoading && (
           <div className="flex gap-2.5 items-start w-full animate-pulse">
-            <div className="w-6 h-6 rounded-full bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/20 flex items-center justify-center text-[var(--accent-blue)] shrink-0 mt-0.5 shadow-xs">
+            <div className="w-6 h-6 rounded-full bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/20 flex items-center justify-center text-[var(--accent-blue)] shrink-0 mt-0.5 shadow-sm">
               <Bot size={13} />
             </div>
             <div className="flex items-center gap-1.5 bg-[var(--surface-secondary)] px-3.5 py-2.5 rounded-[12px] border border-[var(--border-subtle)]">
@@ -499,7 +519,7 @@ export default function PortfolioAssistant({ portfolios, onSelectAsset }: Portfo
                 onClick={() => triggerAssistant(s.label)}
                 className="inline-flex items-center gap-1.5 text-left text-xs text-[var(--accent-blue)] hover:text-[var(--accent-blue)] font-medium bg-[var(--accent-blue-soft)] hover:bg-[var(--accent-blue)]/15 border border-[var(--accent-blue)]/20 px-3 py-2 min-h-[44px] rounded-[8px] transition-all ios-press touch-manipulation cursor-pointer"
               >
-                <span className="text-sm select-none">{s.icon}</span>
+                <span className="shrink-0">{renderSuggestionIcon(s.icon)}</span>
                 <span>{s.label}</span>
               </button>
             ))}
@@ -519,7 +539,7 @@ export default function PortfolioAssistant({ portfolios, onSelectAsset }: Portfo
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask a question about your portfolio..."
-            className="w-full bg-[var(--surface-secondary)] border border-[var(--border-subtle)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/20 rounded-[10px] pl-9 pr-12 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-all shadow-xs min-h-[44px]"
+            className="w-full bg-[var(--surface-secondary)] border border-[var(--border-subtle)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/20 rounded-[10px] pl-9 pr-12 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-all shadow-sm min-h-[44px]"
           />
           {!query && (
             <kbd className="hidden sm:inline-block absolute right-3 px-1.5 py-0.5 text-[9px] font-semibold text-[var(--text-tertiary)] bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[4px] select-none pointer-events-none">
@@ -530,7 +550,7 @@ export default function PortfolioAssistant({ portfolios, onSelectAsset }: Portfo
         <button
           type="submit"
           disabled={!query.trim() || isLoading}
-          className="h-11 min-h-[44px] min-w-[44px] px-3.5 rounded-[10px] bg-[var(--accent-blue)] hover:brightness-110 active:scale-95 flex items-center justify-center text-white transition-all ios-press shadow-xs disabled:opacity-40 disabled:hover:brightness-100 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
+          className="h-11 min-h-[44px] min-w-[44px] px-3.5 rounded-[10px] bg-[var(--accent-blue)] hover:brightness-110 active:scale-95 flex items-center justify-center text-white transition-all ios-press shadow-sm disabled:opacity-40 disabled:hover:brightness-100 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
           aria-label="Send query"
         >
           <Send size={15} />

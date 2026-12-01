@@ -46,7 +46,7 @@ export default function DesktopSidebar({
             className="flex items-center justify-center gap-2 w-full px-3.5 py-2 rounded-[var(--radius-medium)] text-xs font-bold text-[var(--accent-blue)] bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-purple-500/15 hover:from-cyan-500/25 hover:to-purple-500/25 border border-[var(--accent-blue)]/30 shadow-[var(--shadow-card)] transition-all ios-press active:scale-95 cursor-pointer group"
           >
             <Sparkles size={14} className="text-[var(--accent-blue)] animate-pulse" />
-            <span>✨ Smart AI Import</span>
+            <span>Smart AI Import</span>
           </button>
         </div>
       )}
@@ -75,7 +75,7 @@ export default function DesktopSidebar({
               >
                 <span className="truncate">{p.label}</span>
               </button>
-              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity pr-2">
+              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pr-2">
                 <button
                   type="button"
                   onClick={(e) => {

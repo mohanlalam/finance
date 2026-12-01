@@ -11,7 +11,7 @@ import {
   DocumentPayload,
 } from '../../types/portfolio';
 import { useDocumentStorage } from '../../hooks/useDocumentStorage';
-import { Upload, Trash2, FileText, Folder, FolderOpen, ExternalLink, Paperclip, Shield, Plus } from '../icons/AppIcons';
+import { Upload, Trash2, FileText, Folder, FolderOpen, ExternalLink, Paperclip, Shield, Plus, AlertTriangle } from '../icons/AppIcons';
 import ConfirmModal from '../ConfirmModal';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { useIsMutating } from '../../contexts/PortfolioContext';
@@ -428,7 +428,7 @@ export default React.memo(function DocumentVaultView({
             />
           }
         >
-          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
             {displayDocs.map((doc) => {
               const linkedLabel = doc.asset_id ? assetLabelMap.get(doc.asset_id) || null : null;
               const isOpening = openingDocId === doc.id;
@@ -436,23 +436,19 @@ export default React.memo(function DocumentVaultView({
               return (
                 <div
                   key={doc.id}
-                  onClick={() => handleOpenDocument(doc)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleOpenDocument(doc);
-                    }
-                  }}
-                  className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                  className="p-3.5 flex items-center justify-between gap-2 min-h-[56px] hover:bg-[var(--surface-secondary)]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDocument(doc)}
+                    disabled={isOpening}
+                    className="flex items-center gap-3 min-w-0 flex-1 text-left ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+                  >
                     <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[var(--surface-secondary)] text-[var(--accent-blue)]">
                       {isOpening ? (
                         <span className="w-4 h-4 border-2 border-[var(--accent-blue)] border-t-transparent rounded-full animate-spin" />
                       ) : (
-                        <FileText size={18} />
+                        <FileText size={18} aria-hidden="true" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -465,31 +461,31 @@ export default React.memo(function DocumentVaultView({
                         {doc.expiry_date && ` • Exp: ${doc.expiry_date}`}
                       </p>
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleOpenDocument(doc)}
                       disabled={isOpening}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 min-h-[36px] rounded-[var(--radius-small)] bg-[var(--surface-secondary)] text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/10 transition-colors ios-press cursor-pointer touch-manipulation"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2 min-h-[44px] rounded-[var(--radius-small)] bg-[var(--surface-secondary)] text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/10 transition-colors ios-press cursor-pointer touch-manipulation"
                       title="Secure Preview"
                     >
                       {isOpening ? (
                         <span className="w-3.5 h-3.5 border-2 border-[var(--accent-blue)] border-t-transparent rounded-full animate-spin" />
                       ) : (
-                        <ExternalLink size={13} />
+                        <ExternalLink size={13} aria-hidden="true" />
                       )}
                       <span>View</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(doc)}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors ios-press cursor-pointer touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors ios-press cursor-pointer touch-manipulation"
                       title="Delete Document"
                       aria-label={`Delete ${doc.name}`}
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -589,8 +585,15 @@ export default React.memo(function DocumentVaultView({
 
           <div className="p-1.5 sm:p-2 rounded-[var(--radius-small)] bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)]">
             <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider block truncate">Expiring / Due Soon</span>
-            <span className={`text-xs sm:text-sm font-bold tnum mt-0.5 block truncate ${familyDocSummary.expiringSoonCount > 0 ? 'text-[var(--negative)]' : 'text-[var(--positive)]'}`}>
-              {familyDocSummary.expiringSoonCount > 0 ? `⚠️ ${familyDocSummary.expiringSoonCount} Due Soon` : '✓ All Current'}
+            <span className={`text-xs sm:text-sm font-bold tnum mt-0.5 inline-flex items-center gap-1 truncate ${familyDocSummary.expiringSoonCount > 0 ? 'text-[var(--negative)]' : 'text-[var(--positive)]'}`}>
+              {familyDocSummary.expiringSoonCount > 0 ? (
+                <>
+                  <AlertTriangle size={13} className="shrink-0" aria-hidden="true" />
+                  <span>{familyDocSummary.expiringSoonCount} Due Soon</span>
+                </>
+              ) : (
+                'All Current'
+              )}
             </span>
           </div>
         </div>
@@ -628,7 +631,7 @@ export default React.memo(function DocumentVaultView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-[var(--accent-blue)] ring-1 ring-[var(--accent-blue)]/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-[var(--accent-blue)] ring-1 ring-[var(--accent-blue)]/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-[var(--accent-blue)]/40'
                     }`}
                     title={`Click to filter ${m.label}'s documents`}

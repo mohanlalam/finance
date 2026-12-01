@@ -740,9 +740,7 @@ function MobileBottomNav({
 
           {/* Drag handle — touch-enabled for swipe-down dismiss */}
           <div
-            role="button"
-            aria-label="Swipe down to close"
-            tabIndex={-1}
+            aria-hidden="true"
             onTouchStart={handleSwipeTouchStart}
             onTouchMove={handleSwipeTouchMove}
             onTouchEnd={handleSwipeTouchEnd}

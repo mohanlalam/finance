@@ -7,11 +7,11 @@ function SkeletonBlock({ className = '' }: { className?: string }) {
 
 function DashboardLoading() {
   return (
-    <div className="min-h-screen bg-[var(--app-background)]" role="status" aria-label="Loading dashboard">
+    <div className="min-h-[100dvh] bg-[var(--app-background)]" role="status" aria-label="Loading dashboard">
       <header className="sticky top-0 z-30 bg-[var(--surface-glass)] backdrop-blur-md border-b border-[var(--border-subtle)]">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-blue)] text-white flex items-center justify-center shadow-xs">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-blue)] text-white flex items-center justify-center shadow-sm">
               <TrendingUp size={18} />
             </div>
             <div>

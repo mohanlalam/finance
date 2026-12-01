@@ -23,69 +23,69 @@ The user interface embodies weightless suspension, calm cognitive clarity, and t
 
 | Token Name | Dark Mode (Cyber-Zen) | Light Mode (Crisp Canvas) | Purpose / Usage |
 | :--- | :--- | :--- | :--- |
-| `--background` | `#040711` | `#f8fafc` | Root canvas / viewport background |
-| `--surface` | `rgba(13, 19, 36, 0.75)` | `rgba(255, 255, 255, 0.90)` | Primary cards, table bodies, modal surfaces |
-| `--surface-secondary` | `rgba(20, 29, 53, 0.60)` | `rgba(241, 245, 249, 0.85)` | Inset metrics, filter bars, table headers |
-| `--surface-solid` | `#0d1324` | `#ffffff` | Solid backdrop for bottom sheets & popovers |
-| `--border-subtle` | `rgba(255, 255, 255, 0.08)` | `rgba(0, 0, 0, 0.08)` | Standard card and divider borders |
-| `--border-luminous` | `rgba(255, 255, 255, 0.16)` | `rgba(0, 0, 0, 0.14)` | Top specular highlight and active card borders |
+| `--app-background` | `#040711` | `#f8fafc` | Root canvas / viewport background |
+| `--surface` | `rgba(15, 23, 42, 0.65)` | `rgba(255, 255, 255, 0.78)` | Primary cards, table bodies, modal surfaces |
+| `--surface-secondary` | `rgba(30, 41, 59, 0.7)` | `rgba(241, 245, 249, 0.85)` | Inset metrics, filter bars, table headers |
+| `--surface-solid` | `#0b1120` | `#ffffff` | Solid backdrop for bottom sheets & popovers |
+| `--border-subtle` | `rgba(255, 255, 255, 0.09)` | `rgba(203, 213, 225, 0.6)` | Standard card and divider borders |
+| `--border-luminous` | `rgba(56, 189, 248, 0.3)` | `rgba(2, 132, 199, 0.25)` | Top specular highlight and active card borders |
 
 ### 2.2 Typography & Hierarchy Tokens
 
 | Token Name | Dark Mode Value | Light Mode Value | Usage |
 | :--- | :--- | :--- | :--- |
-| `--text-primary` | `#f1f5f9` | `#0f172a` | Large valuations, card headers, table values |
-| `--text-secondary` | `#94a3b8` | `#475569` | Secondary metrics, subtitles, labels |
-| `--text-tertiary` | `#64748b` | `#64748b` | Timestamps, currency prefixes, field notes |
+| `--text-primary` | `#f8fafc` | `#0f172a` | Large valuations, card headers, table values |
+| `--text-secondary` | `#cbd5e1` | `#334155` | Secondary metrics, subtitles, labels |
+| `--text-tertiary` | `#94a3b8` | `#475569` | Timestamps, currency prefixes, field notes |
 
 ### 2.3 Semantic Financial Colors
 
-| Semantic State | Base Color Token | Soft Background Token (`-soft`) | Contrast Ratio (WCAG) |
+| Semantic State | Base Color Token (Dark / Light) | Soft Background Token (`-soft`) | Contrast Ratio (WCAG) |
 | :--- | :--- | :--- | :--- |
-| **Positive / Returns** | `--positive`: `#10b981` | `--positive-soft`: `rgba(16, 185, 129, 0.15)` | $> 4.5:1$ (AA compliant) |
-| **Negative / Loss** | `--negative`: `#f43f5e` | `--negative-soft`: `rgba(244, 63, 94, 0.15)` | $> 4.5:1$ (AA compliant) |
-| **Warning / Reminder** | `--warning`: `#f59e0b` | `--warning-soft`: `rgba(245, 158, 11, 0.15)` | $> 4.5:1$ (AA compliant) |
-| **Primary Accent** | `--accent-blue`: `#3b82f6` | `--accent-blue-soft`: `rgba(59, 130, 246, 0.15)` | $> 4.5:1$ (AA compliant) |
-| **Bullion / Gold** | `--accent-gold`: `#eab308` | `--accent-gold-soft`: `rgba(234, 179, 8, 0.15)` | $> 4.5:1$ (AA compliant) |
-| **Navigation Active Glass** | `--nav-selected-bg`: `rgba(0, 0, 0, 0.085)` / `0.32` | `--nav-tab-idle-bg`: `rgba(255, 255, 255, 0.38)` / `0.065` | $> 4.5:1$ (AA compliant) |
+| **Positive / Returns** | `--positive`: `#10b981` / `#15803d` | `--positive-soft`: `rgba(16, 185, 129, 0.16)` / `rgba(21, 128, 61, 0.14)` | $> 4.5:1$ (AA compliant) |
+| **Negative / Loss** | `--negative`: `#f43f5e` / `#e11d48` | `--negative-soft`: `rgba(244, 63, 94, 0.16)` / `rgba(225, 29, 72, 0.12)` | $> 4.5:1$ (AA compliant) |
+| **Warning / Reminder** | `--warning`: `#f59e0b` / `#b45309` | `--warning-soft`: `rgba(245, 158, 11, 0.16)` / `rgba(245, 158, 11, 0.1)` | $> 4.5:1$ (AA compliant) |
+| **Primary Accent** | `--accent-blue`: `#38bdf8` / `#0284c7` | `--accent-blue-soft`: `rgba(56, 189, 248, 0.14)` / `rgba(2, 132, 199, 0.08)` | $> 4.5:1$ (AA compliant) |
+| **Bullion / Gold** | `--asset-gold` (`--gold`): `#facc15` | `--surface-gold-soft`: `transparent` / `rgba(254, 243, 199, 0.45)` | $> 4.5:1$ (AA compliant) |
+| **Navigation Active Glass** | `--nav-selected-bg`: `rgba(56, 189, 248, 0.18)` / `rgba(2, 132, 199, 0.16)` | `--nav-tab-idle-bg`: `rgba(255, 255, 255, 0.065)` / `0.38` | $> 4.5:1$ (AA compliant) |
 
 ### 2.4 Radii & Shadow Tokens
 
-| Category | Token Name | Value | Description |
+| Category | Token Name | Value (Dark / Light) | Description |
 | :--- | :--- | :--- | :--- |
 | **Corner Radii** | `--radius-small` | `8px` | Badges, small inputs, buttons |
-| | `--radius-medium` | `14px` | List items, action chips, inner cards |
-| | `--radius-large` | `20px` | Primary cards, modal dialogs, sheets |
+| | `--radius-medium` | `12px` | List items, action chips, inner cards |
+| | `--radius-large` / `--radius-sheet` | `16px` / `24px` | Primary cards & modal dialogs / mobile bottom sheets (`--radius-xl: 22px` desktop) |
 | | `--radius-pill` | `9999px` | Navigation pills, filter capsules |
-| **Elevations** | `--shadow-card` | `0 4px 20px rgba(0, 0, 0, 0.25)` | Translucent card depth with specular inner refraction (`inset 0 1px 0 rgba(255, 255, 255, 0.08)`) |
-| | `--shadow-floating` | `0 20px 40px -10px rgba(15, 23, 42, 0.12)` | Floating elevation with top specular highlight |
-| | `--shadow-glow` | `0 0 24px rgba(59, 130, 246, 0.25)` | Active element luminous aura |
+| **Elevations** | `--shadow-card` | `0 10px 30px -5px rgba(0, 0, 0, 0.5)` / `0 2px 8px rgba(0, 0, 0, 0.08)` | Translucent card depth with specular inner refraction (`inset 0 1px 0 rgba(255, 255, 255, 0.1 / 0.95)`) |
+| | `--shadow-floating` / `--shadow-modal` | `0 25px 50px -12px rgba(0, 0, 0, 0.75)` / `0 20px 40px -10px rgba(15, 23, 42, 0.12)` | Floating elevation and modal dialogs with top specular highlight |
+| | `--shadow-luminous` | `0 0 30px rgba(56, 189, 248, 0.25)` / `0 0 25px rgba(2, 132, 199, 0.18)` | Active element luminous aura |
 
 ---
 
 ## 3. Navigation Architecture
 
 ### 3.1 Desktop Sidebar Navigation (`md:` and above)
-- Fixed left navigation drawer (`w-64`) with frosted glass backing (`backdrop-blur-xl`).
+- Sticky left navigation sidebar (`w-60` / 240px) with border divider and smooth active highlights.
 - High-level sections:
-  1. **Portfolio Overview** (`Home`, `Widgets`)
-  2. **Family Member Switcher** (`All Family`, `Rammohan`, `Padmavathi`, `Sai Laxmi`)
-  3. **Asset Registries** (`Stocks`, `Fixed Deposits`, `Recurring Deposits`, `SIPs`, `Gold`, `Real Estate`, `Insurance`, `Document Vault`, `Tax Harvesting`)
-  4. **System Tools** (`Smart Import`, `Backup/Restore`, `Lock Application`)
+  1. **Smart AI Import** (Sticky top CTA button)
+  2. **Family Members** (`Family Overview`, `Rammohan`, `Padmavathi`, `Sai Laxmi`, `Add Member`)
+  3. **Assets & Holdings** (`Stocks & ETFs`, `Fixed Deposits`, `Recurring Deposits`, `SIP Mutual Funds`, `Gold Holdings`, `Real Estate`, `Insurance Cover`)
+  4. **Tools & Vault** (`Document Vault`, `Tax Harvesting`) — Backup/Restore & PIN Lock controls reside in [`Header.tsx`](src/components/Header.tsx).
 
 ### 3.2 Liquid Glass Suspended Mobile Dock (`< 768px`)
-- **Dimensions & Offset**: Max width `440px` centered (`mx-auto`), Height `58px`, Curvature `rounded-full` (`29px` radius), Floating bottom clearance `max(env(safe-area-inset-bottom, 0px) + 8px, 12px)`.
-- **Surface**: Frosted liquid glass (`--nav-glass-bg`, `backdrop-filter: blur(28px) saturate(1.8)`) with subtle specular perimeter border (`--nav-glass-border`) and soft elevation shadow (`--nav-glass-shadow`).
+- **Dimensions & Offset**: Max width `420px` centered (`mx-auto`), Inner tab row height `68px` (`padding: 6px 8px` for an ~`80px` pill height), Curvature `var(--radius-pill)` (`9999px`), Floating bottom clearance `max(calc(env(safe-area-inset-bottom, 0px) + 12px), 16px)`.
+- **Surface**: Frosted liquid glass (`--nav-glass-bg`, `backdrop-filter: blur(30px) saturate(1.65)`) with subtle specular perimeter border (`--nav-glass-border`) and soft elevation shadow (`--nav-glass-shadow`).
 - **5-Tab Hierarchy**: `Home`, `Stocks`, `Funds`, `Deposits`, `More`.
-- **Active Pill Lens Indicator**: Active tab renders an asset-colored frosted capsule wrapping both icon and label (`borderRadius: 14px`, `color-mix(in srgb, ${accent} 18%, transparent)` with 0.5px specular edge and soft colored glow).
+- **Active Pill Lens Indicator**: Active tab renders an asset-colored frosted capsule wrapping both icon and label (`maxWidth: 72px`, `height: 60px`, `borderRadius: 24px`, `color-mix(in srgb, ${accent} 19%, var(--surface-solid))` with 0.5px specular edge and soft colored glow).
 - **Per-Tab Accent Colors**:
   - `Home`: Sky Blue (`var(--accent-blue)`)
   - `Stocks`: Emerald (`var(--positive)`)
   - `Funds`: Purple (`var(--asset-sip)`)
   - `Deposits`: Cyan (`var(--asset-fd)`)
-  - `More`: Rose Accent (`#e11d48`)
+  - `More`: Rose Accent (`var(--accent-rose)`)
 - **Scroll-Aware Minimization**: Tracks scroll position per container via `WeakMap<Element, number>`; automatically collapses smoothly on scroll down (`translateY(calc(100% + 24px))`) and restores on scroll up or near page top (`scrollY < 40`).
-- **More Asset Classes Drawer**: Slide-up sheet (`max-height: 88vh`, solid background `bg-[var(--surface-solid)]`, `backdrop-filter: blur(32px) saturate(1.8)`) exposing Smart AI Import and all secondary categories in a responsive 2-column grid.
+- **More Asset Classes Drawer**: Slide-up sheet (`max-height: 88vh`, solid background `bg-[var(--surface-solid)]`, frosted backdrop blur) exposing Smart AI Import and all 6 secondary asset categories in a single-column staggered stack of functional glass cards.
 - **Accessible Motion & Reduced-Motion Mode**: Honors `prefers-reduced-motion: reduce` by zeroing out spring transitions and bounce physics via `useReducedMotion()`. All tab buttons and drawer items provide ARIA attributes (`aria-current="page"`, `aria-label`, `role="status"` on badges) and automatic keyboard focus restoration upon sheet dismissal.
 
 ---
@@ -138,7 +138,7 @@ All pills and badges across the application must use `AppBadge`. Supported varia
 - **Urgent Renewals**: Insurance policies due within 30 days show a prominent pulsing urgency badge directly below the policy title.
 - **Harvest Actions**: Tax harvesting rows display a high-contrast green **"Harvest"** action chip taking visual priority over generic taps.
 - **FAB Suppression**: The Floating Action Button (`+`) is hidden on pure analytical screens (`activeAsset === 'tax'`) so it never competes with harvest actions.
-- **Safe-Area Clearance**: Content containers reserve `pb-28` (112px), and the FAB is elevated (`bottom-[calc(5rem+env(safe-area-inset-bottom,0px))]`) above the 58px bottom dock.
+- **Safe-Area Clearance**: Content containers reserve `pb-28` (112px), and the FAB (`min-w-[50px] min-h-[50px]`) is elevated (`bottom-[calc(6.75rem+env(safe-area-inset-bottom,0px))]`) cleanly above the `68px`-row floating dock.
 - **Automated Capture Hygiene**: Automated screenshot capture mode (`data-capture-mode="true"`) suppresses transient price warning alerts (`.stale-price-banner`), and `data-capture-hide-nav="true"` cleanly hides `.fab-container` and bottom navigation dock, preventing mid-page button freezing during full-page document captures.
 - **Multi-Line Asset Titles**: Long asset names on mobile cards (e.g. `GoldHoldingCard.tsx`) wrap gracefully via `line-clamp-2 leading-tight break-words` with top-aligned icons, eliminating premature text clipping.
 
@@ -151,7 +151,7 @@ To enforce high-agency visual design and anti-generic visual rhythm, the Home da
 ### 5.1 Asymmetric 70/30 Hero Hierarchy
 Instead of uniform equalized cards, [`HomeDashboardWidgets.tsx`](src/layouts/HomeDashboardWidgets.tsx) adopts a 12-column grid layout:
 - **Hero Block (`lg:col-span-8` / 70% width)**: Houses the interactive **Net Worth Timeline Chart**, giving primary financial trajectory prominence.
-- **Companion Pillar (`lg:col-span-4` / 30% width)**: Houses the **Asset Class Allocation Donut**. On large desktop viewports (`lg:`), the visualizer adapts with responsive flex wrapping (`lg:flex-col xl:flex-row`), maintaining full readability for the central HUD and slice percentages without crowding.
+- **Companion Pillar (`lg:col-span-4` / 30% width)**: Houses the **Asset Class Allocation Donut**. On desktop `lg`/`xl` (`1024px–1535px`) viewports inside the 30% Bento pillar, the chart stacks vertically (`lg:flex-col 2xl:flex-row` with compact `lg:w-[155px]`) so the slice legend never truncates, switching to horizontal side-by-side at `2xl:` (`>= 1536px`).
 - **Row 2 Symmetrical Foundation (`lg:col-span-6` each)**: Asset Comparison Bar Chart side-by-side with the AI Portfolio Assistant.
 
 ### 5.2 Liquid Glass Specular Refraction

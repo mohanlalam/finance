@@ -17,7 +17,7 @@ export const MobileStatusBar = React.memo(function MobileStatusBar({
   const isLive = priceStatus === 'success';
 
   return (
-    <div className="flex items-center justify-between px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[var(--radius-medium)] text-[11px] text-[var(--text-secondary)] shadow-xs apple-card">
+    <div className="flex items-center justify-between px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[var(--radius-medium)] text-[11px] text-[var(--text-secondary)] shadow-sm apple-card">
       <div className="flex items-center gap-1.5 min-w-0" aria-live="polite">
         <span
           className={`w-2 h-2 rounded-full shrink-0 ${

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, Suspense, useRef } from 'react';
-import { WifiOff, AlertCircle, RefreshCw } from '../components/icons/AppIcons';
+import { WifiOff, AlertCircle, RefreshCw, TrendingUp } from '../components/icons/AppIcons';
 
 
 import Header from '../components/Header';
@@ -389,7 +389,7 @@ export default function AppShell() {
 
   if (activeAsset === 'widgets') {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[var(--app-background)]" />}>
+      <Suspense fallback={<div className="min-h-[100dvh] bg-[var(--app-background)]" />}>
         <DashboardWidgets portfolios={portfolios} activePortfolio={portfolio} />
       </Suspense>
     );
@@ -676,12 +676,12 @@ export default function AppShell() {
                       <div className="apple-card rounded-[var(--radius-large)] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-[var(--shadow-card)] p-3 sm:p-4">
                         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
                           {[
-                            { label: 'Stocks', value: breakdown.stocks, id: 'stocks', color: '#387ed1' },
-                            { label: 'FDs', value: breakdown.fd, id: 'fd', color: '#06b6d4' },
-                            { label: 'RDs', value: breakdown.rd, id: 'rd', color: '#c2410c' },
-                            { label: 'SIPs', value: breakdown.sip, id: 'sip', color: '#9333ea' },
-                            { label: 'Gold', value: breakdown.gold, id: 'gold', color: '#facc15' },
-                            { label: 'Real Estate', value: breakdown.realEstate, id: 'real_estate', color: '#16a34a' },
+                            { label: 'Stocks', value: breakdown.stocks, id: 'stocks', color: 'var(--accent-blue)' },
+                            { label: 'FDs', value: breakdown.fd, id: 'fd', color: 'var(--asset-fd)' },
+                            { label: 'RDs', value: breakdown.rd, id: 'rd', color: 'var(--asset-rd)' },
+                            { label: 'SIPs', value: breakdown.sip, id: 'sip', color: 'var(--asset-sip)' },
+                            { label: 'Gold', value: breakdown.gold, id: 'gold', color: 'var(--asset-gold)' },
+                            { label: 'Real Estate', value: breakdown.realEstate, id: 'real_estate', color: 'var(--asset-realestate)' },
                           ].map((item) => (
                             <button
                               key={item.label}
@@ -698,12 +698,12 @@ export default function AppShell() {
                           ))}
                           <button
                             onClick={() => setActiveAsset('insurance')}
-                            style={{ borderLeftColor: '#e11d48' }}
+                            style={{ borderLeftColor: 'var(--asset-insurance)' }}
                             className={`p-3 rounded-[var(--radius-medium)] border-l-[3px] bg-[var(--surface-secondary)]/40 hover:bg-[var(--surface-secondary)]/90 border border-t-[var(--border-subtle)]/50 border-r-[var(--border-subtle)]/50 border-b-[var(--border-subtle)]/50 flex flex-col justify-between text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)] ios-press touch-manipulation active:scale-[0.97] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)] group min-h-[78px] ${breakdown.insuranceCover > 0 ? 'opacity-100' : 'opacity-75 hover:opacity-100'}`}
                           >
                             <div className="flex items-center justify-between w-full">
                               <span className="text-[10px] font-bold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] uppercase tracking-wider transition-colors">Insurance</span>
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#e11d48]" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--asset-insurance)]" />
                             </div>
                             <div>
                               <p className="text-sm sm:text-base font-bold text-[var(--text-primary)] mt-1 tnum truncate">{formatINR(breakdown.insuranceCover)}</p>
@@ -782,8 +782,8 @@ export default function AppShell() {
       <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--surface-glass)] backdrop-blur-xl hidden md:block">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded-[var(--radius-small)] bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white text-[10px] font-bold shadow-xs">
-              💼
+            <span className="w-5 h-5 rounded-[var(--radius-small)] bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
+              <TrendingUp size={11} aria-hidden="true" />
             </span>
             <p className="text-xs font-semibold text-[var(--text-secondary)]">
               Family Wealth Tracker

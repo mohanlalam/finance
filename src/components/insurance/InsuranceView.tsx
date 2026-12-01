@@ -306,7 +306,7 @@ export function InsuranceView({
             />
           }
         >
-          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
             {displayPolicies.map((policy) => {
               const sumAssured = Number(policy.sum_assured) || 0;
               const premium = Number(policy.premium_amount) || 0;
@@ -320,67 +320,62 @@ export function InsuranceView({
               return (
                 <div
                   key={policy.id}
-                  onClick={() => openEdit(policy)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openEdit(policy);
-                    }
-                  }}
-                  className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                  className="p-3.5 flex items-center justify-between gap-2 min-h-[56px] hover:bg-[var(--surface-secondary)]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-rose-500/15 text-rose-600 dark:text-rose-400">
-                      <Shield size={18} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
-                        {policy.policy_name}
-                      </h4>
-                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                        <span className="text-xs text-[var(--text-tertiary)] font-medium truncate">
-                          {policy.provider} • {typeLabel}
-                        </span>
-                        {isUrgent && (
-                          <AppBadge variant="urgency" isPulsing>
-                            Due in {daysToRenewal}d
-                          </AppBadge>
-                        )}
-                        {isOverdue && (
-                          <AppBadge variant="negative">
-                            Renewal Overdue
-                          </AppBadge>
-                        )}
+                  <button
+                    type="button"
+                    onClick={() => openEdit(policy)}
+                    className="flex items-center justify-between gap-3 min-w-0 flex-1 text-left ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[var(--negative-soft)] text-[var(--negative)]">
+                        <Shield size={18} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
+                          {policy.policy_name}
+                        </h4>
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          <span className="text-xs text-[var(--text-tertiary)] font-medium truncate">
+                            {policy.provider} • {typeLabel}
+                          </span>
+                          {isUrgent && (
+                            <AppBadge variant="urgency" isPulsing>
+                              Due in {daysToRenewal}d
+                            </AppBadge>
+                          )}
+                          {isOverdue && (
+                            <AppBadge variant="negative">
+                              Renewal Overdue
+                            </AppBadge>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div className="text-sm font-bold text-[var(--text-primary)] tnum">
                         {formatINR(sumAssured)}
                       </div>
                       {premium > 0 && (
-                        <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 tnum mt-0.5">
+                        <div className="text-xs font-semibold text-[var(--negative)] tnum mt-0.5">
                           {formatINR(premium)}/yr
                         </div>
                       )}
                     </div>
+                  </button>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDeleteItem(policy);
-                      }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
+                      onClick={() => setConfirmDeleteItem(policy)}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
                       title="Delete Insurance Policy"
                       aria-label={`Delete ${policy.policy_name}`}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
-                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0" />
+                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0 pointer-events-none" aria-hidden="true" />
                   </div>
                 </div>
               );
@@ -446,7 +441,7 @@ export function InsuranceView({
             <button
               type="button"
               onClick={openAdd}
-              className="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-xs ios-press cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-sm ios-press cursor-pointer shrink-0"
             >
               <Plus size={13} />
               Add Policy
@@ -521,7 +516,7 @@ export function InsuranceView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-rose-500 ring-1 ring-rose-500/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-rose-500 ring-1 ring-rose-500/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-rose-500/40'
                     }`}
                     title={`Click to filter ${m.label}'s insurance policies`}

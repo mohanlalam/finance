@@ -294,7 +294,7 @@ export function SIPView({
             />
           }
         >
-          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-xs">
+          <div className="bg-[var(--surface)] rounded-[var(--radius-large)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] shadow-sm">
             {displayAccounts.map((sip) => {
               const effVal = getSIPEffectiveValue(sip);
               const invested = getSIPInvestedAmount(sip);
@@ -305,34 +305,29 @@ export function SIPView({
               return (
                 <div
                   key={sip.id}
-                  onClick={() => openEdit(sip)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openEdit(sip);
-                    }
-                  }}
-                  className="p-3.5 flex items-center justify-between gap-3 min-h-[56px] ios-press cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                  className="p-3.5 flex items-center justify-between gap-2 min-h-[56px] hover:bg-[var(--surface-secondary)]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-purple-500/15 text-purple-600 dark:text-purple-400">
-                      <TrendingUp size={18} />
+                  <button
+                    type="button"
+                    onClick={() => openEdit(sip)}
+                    className="flex items-center justify-between gap-3 min-w-0 flex-1 text-left ios-press cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-purple-500/15 text-[var(--asset-sip)]">
+                        <TrendingUp size={18} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
+                          {sip.fund_name}
+                        </h4>
+                        <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
+                          {monthly > 0 ? `${formatINR(monthly)}/mo SIP` : 'Lump-sum'}
+                          {sip.units ? ` • ${Number(sip.units).toFixed(2)} units` : ''}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-[var(--text-primary)] truncate leading-tight">
-                        {sip.fund_name}
-                      </h4>
-                      <p className="text-xs text-[var(--text-tertiary)] font-medium mt-0.5 truncate">
-                        {monthly > 0 ? `${formatINR(monthly)}/mo SIP` : 'Lump-sum'}
-                        {sip.units ? ` • ${Number(sip.units).toFixed(2)} units` : ''}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div className="text-sm font-bold text-[var(--text-primary)] tnum">
                         {formatINR(effVal)}
                       </div>
@@ -342,19 +337,19 @@ export function SIPView({
                         </div>
                       )}
                     </div>
+                  </button>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDeleteItem(sip);
-                      }}
-                      className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
+                      onClick={() => setConfirmDeleteItem(sip)}
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] hover:bg-[var(--negative-soft)] transition-colors shrink-0 ios-press cursor-pointer touch-manipulation"
                       title="Delete Mutual Fund / SIP"
                       aria-label={`Delete ${sip.fund_name}`}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
-                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0" />
+                    <ChevronRight size={14} className="text-[var(--text-tertiary)] opacity-40 shrink-0 pointer-events-none" aria-hidden="true" />
                   </div>
                 </div>
               );
@@ -487,7 +482,7 @@ export function SIPView({
                     onClick={() => setSelectedMember((prev) => (prev === m.name ? 'all' : m.name))}
                     className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-1.5 sm:p-2 min-h-[44px] justify-center rounded-[var(--radius-small)] border transition-all cursor-pointer text-left ios-press min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--surface-secondary)] border-purple-500 ring-1 ring-purple-500/30 shadow-xs'
+                        ? 'bg-[var(--surface-secondary)] border-purple-500 ring-1 ring-purple-500/30 shadow-sm'
                         : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-purple-500/40'
                     }`}
                     title={`Click to filter ${m.label}'s mutual funds`}
@@ -538,7 +533,7 @@ export function SIPView({
       <AssetRegistryContainer
         title="Mutual Funds &amp; SIPs"
         createBtnLabel="Add SIP"
-        themeColor="bg-[#9333ea] hover:bg-[#7e22ce]"
+        themeColor="bg-[var(--asset-sip)] hover:opacity-90"
         emptyType="sip"
         emptyTitle="No Mutual Funds / SIPs Added"
         emptyDescription="Track AMFI mutual fund schemes, live NAV updates, and monthly systematic contributions."
