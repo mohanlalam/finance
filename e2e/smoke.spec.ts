@@ -7,7 +7,7 @@ async function unlockIfLocked(page: Page) {
     await page.keyboard.type(pin);
     await expect(pinHeading).not.toBeVisible({ timeout: 15000 });
   }
-  await expect(page.locator('header')).toBeVisible({ timeout: 25000 });
+  await expect(page.getByRole('tablist', { name: 'Family members portfolios' })).toBeVisible({ timeout: 25000 });
 }
 
 test.describe('Family Wealth Tracker - Smoke & E2E Workflows', () => {
@@ -64,7 +64,7 @@ test.describe('Family Wealth Tracker - Smoke & E2E Workflows', () => {
     await expect(importBtn).toBeVisible();
     await importBtn.click();
     await expect(
-      page.getByRole('dialog').locator('text=Smart AI Import').or(page.getByRole('dialog').locator('text=Drop')).first()
+      page.getByRole('dialog').locator('text=Smart AI Document Import').or(page.getByRole('dialog').locator('text=Drop')).first()
     ).toBeVisible({ timeout: 10000 });
   });
 

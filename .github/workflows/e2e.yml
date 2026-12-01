@@ -34,7 +34,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright E2E tests
-        run: npx playwright test ${{ github.event_name == 'pull_request' && 'e2e/smoke.spec.ts' || '' }}
+        run: npx playwright test ${{ github.event_name == 'pull_request' && 'e2e/smoke.spec.ts' || 'e2e/smoke.spec.ts e2e/crud.spec.ts' }}
         env:
           CI: true
           VITE_APP_PIN: ${{ secrets.E2E_APP_PIN }}

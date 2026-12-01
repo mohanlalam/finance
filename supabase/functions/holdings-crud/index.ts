@@ -114,17 +114,17 @@ Deno.serve(async (req: Request) => {
         { data: priceCache, error: cacheErr },
         { data: net_worth_history, error: nwErr },
       ] = await Promise.all([
-        supabase.from("portfolios").select("id,name,label,created_at").order("name"),
-        supabase.from("holdings").select("id,portfolio_id,sno,stock_name,ticker,yahoo_symbol,qty,avg_price,week_low_52,week_high_52,amount_invested,created_at,purchase_date").order("sno"),
+        supabase.from("portfolios").select("*").order("name"),
+        supabase.from("holdings").select("*").order("sno"),
         supabase.from("fixed_deposits").select("*").order("created_at"),
         supabase.from("rd_accounts").select("*").order("created_at"),
         supabase.from("sip_accounts").select("*").order("created_at"),
         supabase.from("gold_holdings").select("*").order("created_at"),
         supabase.from("real_estate").select("*").order("created_at"),
         supabase.from("insurances").select("*").order("created_at"),
-        supabase.from("documents").select("id,portfolio_id,name,file_path,file_type,asset_type,asset_id,expiry_date,created_at").order("created_at"),
+        supabase.from("documents").select("*").order("created_at"),
         supabase.from("market_price_cache").select("yahoo_symbol,ltp,today_pct"),
-        supabase.from("net_worth_history").select("id,snapshot_date,total_net_worth,equity_value,fd_value,rd_value,sip_value,gold_value,real_estate_value").gte("snapshot_date", "2026-05-31").order("snapshot_date"),
+        supabase.from("net_worth_history").select("*").gte("snapshot_date", "2026-05-31").order("snapshot_date"),
       ]);
       const dbDurMs = +(performance.now() - dbStartMs).toFixed(1);
 
