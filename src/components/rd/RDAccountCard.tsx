@@ -181,15 +181,17 @@ export function RDAccountCard({
             </button>
           )}
           <button
+            type="button"
             onClick={() => onOpenEdit(account)}
-            className="w-8 h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--accent-blue)] transition-colors ios-press"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-8 sm:h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--accent-blue)] transition-colors ios-press"
             aria-label="Edit Recurring Deposit"
           >
             <Edit2 size={13} />
           </button>
           <button
+            type="button"
             onClick={() => onConfirmDelete(account)}
-            className="w-8 h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--negative-soft)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] transition-colors ios-press"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-8 sm:h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--negative-soft)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] transition-colors ios-press"
             aria-label="Delete Recurring Deposit"
           >
             <Trash2 size={13} />
@@ -222,8 +224,9 @@ export function RDAccountCard({
               if (navigator.share) {
                 navigator.share({ title: `RD Summary`, text: summary }).catch(() => {});
               } else {
-                navigator.clipboard.writeText(summary);
-                addToast('Summary copied to clipboard!', 'success');
+                navigator.clipboard.writeText(summary)
+                  .then(() => addToast('Summary copied to clipboard!', 'success'))
+                  .catch(() => addToast('Unable to copy summary to clipboard', 'error'));
               }
             },
           },
@@ -243,11 +246,13 @@ export default React.memo(
   RDAccountCard,
   (prev, next) =>
     prev.account.id === next.account.id &&
+    prev.account.bank_name === next.account.bank_name &&
     prev.account.status === next.account.status &&
     prev.account.monthly_deposit === next.account.monthly_deposit &&
     prev.account.interest_rate === next.account.interest_rate &&
     prev.account.start_date === next.account.start_date &&
     prev.account.maturity_date === next.account.maturity_date &&
+    prev.account.maturity_amount === next.account.maturity_amount &&
     prev.account.notes === next.account.notes &&
     (prev.account.contributions?.length ?? 0) === (next.account.contributions?.length ?? 0) &&
     prev.documents.length === next.documents.length

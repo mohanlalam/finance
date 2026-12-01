@@ -24,7 +24,7 @@ export function checkForDuplicateAsset(
         const matchBank = (fd.bank_name || '').toLowerCase().trim();
         const matchAmt = Math.abs((Number(fd.principal_amount) || 0) - pAmt) < 1;
         const matchDate = !sDate || fd.start_date === sDate;
-        return matchBank.includes(bank) && matchAmt && matchDate;
+        return Boolean(bank && matchBank.includes(bank)) && matchAmt && matchDate;
       });
 
       if (match) {
@@ -40,9 +40,12 @@ export function checkForDuplicateAsset(
       }
     } else if (assetType === 'stocks') {
       const sym = (formData.symbol || '').toUpperCase().trim();
+      const stockQuery = (formData.stockName || '').toLowerCase().trim();
 
       const match = p.holdings.find(
-        (h) => (h.ticker && h.ticker.toUpperCase() === sym) || (h.stockName && h.stockName.toLowerCase().includes(formData.stockName.toLowerCase()))
+        (h) =>
+          (Boolean(sym) && Boolean(h.ticker) && h.ticker.toUpperCase() === sym) ||
+          (Boolean(stockQuery) && Boolean(h.stockName) && h.stockName.toLowerCase().includes(stockQuery))
       );
 
       if (match) {

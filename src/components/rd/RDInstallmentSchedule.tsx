@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { RDAccount } from '../../types/portfolio';
 import { useToastActions } from '../../contexts/ToastContext';
+import { formatLocalDate, parseLocalDateObj } from '../../utils/dateUtils';
 
 interface RDInstallmentScheduleProps {
   account: RDAccount;
@@ -10,13 +11,15 @@ interface RDInstallmentScheduleProps {
 export function RDInstallmentSchedule({ account, onUpdate }: RDInstallmentScheduleProps) {
   const { addToast } = useToastActions();
   const [expanded, setExpanded] = useState(false);
+  const [recordingMonthKey, setRecordingMonthKey] = useState<string | null>(null);
 
   // Helper for RD installment calculation
   const getRDInstallmentMonths = useCallback((startDateStr: string, maturityDateStr: string): Date[] => {
-    const start = new Date(startDateStr);
-    if (isNaN(start.getTime())) return [];
+    const start = parseLocalDateObj(startDateStr);
+    if (!start || isNaN(start.getTime())) return [];
     
-    const end = maturityDateStr ? new Date(maturityDateStr) : new Date();
+    const parsedEnd = maturityDateStr ? parseLocalDateObj(maturityDateStr) : null;
+    const end = parsedEnd || new Date();
     const limit = new Date();
     const actualEnd = end.getTime() < limit.getTime() ? end : limit;
     
@@ -40,8 +43,8 @@ export function RDInstallmentSchedule({ account, onUpdate }: RDInstallmentSchedu
     const set = new Set<string>();
     if (account.contributions) {
       account.contributions.forEach((c) => {
-        const cDate = new Date(c.date);
-        if (!isNaN(cDate.getTime())) {
+        const cDate = parseLocalDateObj(c.date);
+        if (cDate && !isNaN(cDate.getTime())) {
           const year = cDate.getFullYear();
           const month = String(cDate.getMonth() + 1).padStart(2, '0');
           set.add(`${year}-${month}`);
@@ -51,25 +54,29 @@ export function RDInstallmentSchedule({ account, onUpdate }: RDInstallmentSchedu
     return set;
   }, [account.contributions]);
 
-  const handleRecordInstallment = async (account: RDAccount, targetMonth: Date) => {
+  const handleRecordInstallment = async (targetAccount: RDAccount, targetMonth: Date, monthKey: string) => {
+    if (recordingMonthKey) return;
+    setRecordingMonthKey(monthKey);
     const year = targetMonth.getFullYear();
     const month = String(targetMonth.getMonth() + 1).padStart(2, '0');
     const today = new Date();
     let dateStr = `${year}-${month}-01`;
     if (today.getFullYear() === year && today.getMonth() === targetMonth.getMonth()) {
-      dateStr = today.toISOString().split('T')[0];
+      dateStr = formatLocalDate(today.getFullYear(), today.getMonth(), today.getDate());
     }
     
-    const existing = account.contributions || [];
-    const updated = [...existing, { date: dateStr, amount: Number(account.monthly_deposit) }].sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+    const existing = targetAccount.contributions || [];
+    const updated = [...existing, { date: dateStr, amount: Number(targetAccount.monthly_deposit) }].sort(
+      (a, b) => (parseLocalDateObj(a.date)?.getTime() ?? 0) - (parseLocalDateObj(b.date)?.getTime() ?? 0)
     );
     
     try {
-      await onUpdate(account.id, { contributions: updated });
+      await onUpdate(targetAccount.id, { contributions: updated });
       addToast('Installment recorded successfully', 'success');
     } catch (err) {
       addToast(err instanceof Error ? err.message : 'Failed to record installment', 'error');
+    } finally {
+      setRecordingMonthKey(null);
     }
   };
 
@@ -77,6 +84,7 @@ export function RDInstallmentSchedule({ account, onUpdate }: RDInstallmentSchedu
     <div className="pt-2 border-t border-[var(--border-subtle)]">
       <button
         type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
         className="flex items-center gap-1 text-[11px] font-bold text-[var(--accent-blue)] hover:underline ios-press"
       >
@@ -133,14 +141,15 @@ export function RDInstallmentSchedule({ account, onUpdate }: RDInstallmentSchedu
                       </span>
                       <button
                         type="button"
-                        onClick={() => void handleRecordInstallment(account, monthDate)}
-                        className={`text-[9px] font-bold text-white px-2 py-0.5 rounded-[var(--radius-small)] transition-all ios-press shadow-sm ${
+                        disabled={recordingMonthKey !== null}
+                        onClick={() => void handleRecordInstallment(account, monthDate, monthKey)}
+                        className={`text-[9px] font-bold text-white px-2 py-0.5 rounded-[var(--radius-small)] transition-all ios-press shadow-sm disabled:opacity-50 ${
                           isPastMonth
                             ? 'bg-[var(--negative)] hover:opacity-90'
                             : 'bg-[var(--warning)] hover:opacity-90'
                         }`}
                       >
-                        + Pay
+                        {recordingMonthKey === monthKey ? '...' : '+ Pay'}
                       </button>
                     </div>
                   )}

@@ -133,5 +133,5 @@ The system natively models family wealth across three canonical member registrie
 ## 6. Release Criteria & Milestones
 
 - **Code Quality**: Strict TypeScript compilation (`tsc --noEmit`), zero ESLint errors or warnings.
-- **Automated Testing**: 100% pass rate across all 56 test suites (350 unit & integration tests).
+- **Automated Testing**: 100% pass rate across all 57 test suites (357 unit & integration tests).
 - **Visual Verification**: All 46 desktop and mobile layouts tracked and visually verified on Chrome DevTools viewports (Desktop 1920×1080 @ 2x, Mobile 390×844 @ 2x, compact 375×667).

@@ -32,6 +32,7 @@ export function getCorsHeaders(req: Request, extraHeaders: string[] = []): Recor
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": combinedHeaders,
+    "Vary": "Origin",
   };
 }
 
@@ -131,7 +132,7 @@ export async function verifySessionToken(token: string, secret: string): Promise
 
       const payloadBytes = base64UrlDecode(payloadB64);
       const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-      if (typeof payload.exp === "number" && payload.exp < Date.now()) {
+      if (typeof payload.exp !== "number" || payload.exp < Date.now()) {
         return false;
       }
       return true;
@@ -143,7 +144,7 @@ export async function verifySessionToken(token: string, secret: string): Promise
 
       const payloadBytes = base64UrlDecode(payloadB64);
       const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-      if (typeof payload.exp === "number" && payload.exp < Date.now()) {
+      if (typeof payload.exp !== "number" || payload.exp < Date.now()) {
         return false;
       }
       return true;

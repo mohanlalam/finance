@@ -32,9 +32,17 @@ export const INDIAN_TAX_RATES_2024: CapitalGainsRates = {
  */
 export function getTaxRatesForFY(fyString?: string): CapitalGainsRates {
   if (!fyString) return INDIAN_TAX_RATES_2024;
-  const match = fyString.match(/(\d{4})/);
-  if (match) {
-    const startYear = parseInt(match[1], 10);
+  const fullMatch = fyString.match(/(\d{4})/);
+  if (fullMatch) {
+    const startYear = parseInt(fullMatch[1], 10);
+    if (startYear < 2024) {
+      return INDIAN_TAX_RATES_PRE_2024;
+    }
+    return INDIAN_TAX_RATES_2024;
+  }
+  const shortMatch = fyString.match(/\b(\d{2})\s*[-/]/);
+  if (shortMatch) {
+    const startYear = 2000 + parseInt(shortMatch[1], 10);
     if (startYear < 2024) {
       return INDIAN_TAX_RATES_PRE_2024;
     }

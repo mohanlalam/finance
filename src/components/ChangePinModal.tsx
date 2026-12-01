@@ -25,17 +25,28 @@ export default function ChangePinModal({ onClose, onSuccess }: ChangePinModalPro
   const [biometricsAvailable, setBiometricsAvailable] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricMsg, setBiometricMsg] = useState('');
+  const [biometricBusy, setBiometricBusy] = useState(false);
 
   useEffect(() => {
-    isBiometricsSupported().then((supported) => {
-      setBiometricsAvailable(supported);
-      if (supported) {
-        setBiometricEnabled(isBiometricsEnrolled());
-      }
-    });
+    let active = true;
+    isBiometricsSupported()
+      .then((supported) => {
+        if (!active) return;
+        setBiometricsAvailable(supported);
+        if (supported) {
+          setBiometricEnabled(isBiometricsEnrolled());
+        }
+      })
+      .catch(() => {
+        if (active) setBiometricsAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleToggleBiometrics = async () => {
+    if (biometricBusy || isSubmitting) return;
     setError('');
     setBiometricMsg('');
 
@@ -44,6 +55,7 @@ export default function ChangePinModal({ onClose, onSuccess }: ChangePinModalPro
       setBiometricEnabled(false);
       setBiometricMsg('Biometric unlock disabled');
     } else {
+      setBiometricBusy(true);
       try {
         let pinHash = await ensureHashedPin();
         if (!pinHash && currentPin) {
@@ -65,6 +77,8 @@ export default function ChangePinModal({ onClose, onSuccess }: ChangePinModalPro
         }
       } catch {
         setError('Failed to setup biometric unlock');
+      } finally {
+        setBiometricBusy(false);
       }
     }
   };
@@ -108,7 +122,7 @@ export default function ChangePinModal({ onClose, onSuccess }: ChangePinModalPro
   };
 
   return (
-    <Modal isOpen={true} onClose={onClose} ariaLabel="Change PIN" maxWidth="max-w-sm">
+    <Modal isOpen={true} onClose={onClose} ariaLabel="Change PIN" maxWidth="max-w-sm" preventClose={isSubmitting || biometricBusy}>
       <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--surface-secondary)]">
         <div>
           <h3 className="text-card-title font-semibold text-[var(--text-primary)]">Security & Passcode</h3>

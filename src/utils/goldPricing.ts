@@ -67,9 +67,9 @@ export function getStoredGoldSnapshot(): GoldRateSnapshot {
     previousClose: DEFAULT_GOLD_RATE_24K,
     changeINR: 0,
     changePercent: 0,
-    isLive: true,
-    lastFetchedAt: new Date().toISOString(),
-    source: 'MCX & IBJA Live Bullion Rates',
+    isLive: false,
+    lastFetchedAt: '',
+    source: 'MCX & IBJA Fallback Rate',
   };
   memorySnapshot = fallback;
   return fallback;

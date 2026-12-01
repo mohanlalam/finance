@@ -75,7 +75,8 @@ export function handleAllocationSplit(
   const rePct = (realEstateTotal / totalVal) * 100;
 
   const getProgressBar = (pct: number) => {
-    const filled = Math.min(10, Math.round(pct / 10));
+    const safePct = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+    const filled = Math.round(safePct / 10);
     const empty = 10 - filled;
     return `\`[${'█'.repeat(filled)}${'░'.repeat(empty)}]\``;
   };

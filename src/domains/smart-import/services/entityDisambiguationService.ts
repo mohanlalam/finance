@@ -68,17 +68,17 @@ export function disambiguateEntity(
 
   const normalized = normalize(combinedText);
 
-  // 1. Check for PAN card hints
+  // 1. Check explicit member aliases inside structured fields/text (PAN cards only contain 10-char PAN IDs)
   if (context.panNumber) {
     const cleanPan = context.panNumber.trim().toUpperCase();
     for (const member of FAMILY_MEMBERS) {
-      if (cleanPan.includes(member.portfolioName.toUpperCase())) {
+      if (cleanPan.length > 0 && normalized.includes(cleanPan.toLowerCase()) && member.aliases.some((a) => new RegExp(`\\b${a}\\b`, 'i').test(normalized))) {
         return {
           portfolioName: member.portfolioName,
           memberLabel: member.canonicalName,
           matchType: 'pan',
           confidence: 0.98,
-          details: `Matched PAN pattern: ${cleanPan}`,
+          details: `Matched member identity on PAN document (${cleanPan})`,
         };
       }
     }

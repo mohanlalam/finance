@@ -1,7 +1,6 @@
 import { defineConfig, type UserConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-declare const process: { env: Record<string, string | undefined> };
 import { VitePWA } from 'vite-plugin-pwa';
 import { compression } from 'vite-plugin-compression2';
 
@@ -63,9 +62,9 @@ export default defineConfig(({ command }): UserConfig => ({
         display: 'standalone',
         orientation: 'portrait',
         icons: [
-          { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     }),
@@ -74,11 +73,14 @@ export default defineConfig(({ command }): UserConfig => ({
       configureServer(server) {
         server.middlewares.use('/api/yahoo', async (req, res) => {
           try {
-            // Allow dev proxy across local network SSL inspection proxies
-            if (typeof process !== 'undefined' && process.env) {
-              process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+            const reqUrl = (req as { url?: string }).url || '';
+            if (!reqUrl.startsWith('/v8/finance/chart/')) {
+              res.statusCode = 400;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'Only /v8/finance/chart/ requests are permitted in dev proxy' }));
+              return;
             }
-            const targetUrl = `https://query1.finance.yahoo.com${(req as { url?: string }).url || ''}`;
+            const targetUrl = `https://query1.finance.yahoo.com${reqUrl}`;
             const response = await fetch(targetUrl, {
               headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',

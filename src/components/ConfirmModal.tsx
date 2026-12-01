@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { AlertTriangle, Trash2, X } from './icons/AppIcons';
 import Modal from './Modal';
 import { Button } from './ui/Button';
@@ -52,9 +52,22 @@ export default function ConfirmModal({
 }: ConfirmModalProps) {
   const styles = VARIANT_STYLES[variant];
 
+  const [internalLoading, setInternalLoading] = useState(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const busy = isLoading || internalLoading;
+
   const handleConfirm = useCallback(async () => {
-    await onConfirm();
-  }, [onConfirm]);
+    if (busy) return;
+    setInternalLoading(true);
+    setConfirmError(null);
+    try {
+      await onConfirm();
+    } catch (err) {
+      setConfirmError(err instanceof Error ? err.message : 'Action failed. Please try again.');
+    } finally {
+      setInternalLoading(false);
+    }
+  }, [onConfirm, busy]);
 
   return (
     <Modal
@@ -62,7 +75,7 @@ export default function ConfirmModal({
       onClose={onClose}
       maxWidth="max-w-sm"
       ariaLabel={title}
-      preventClose={isLoading}
+      preventClose={busy}
     >
       <div className="p-4 sm:p-6">
         <div className="flex items-start gap-4">
@@ -76,12 +89,17 @@ export default function ConfirmModal({
             <p className="text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
               {message}
             </p>
+            {confirmError && (
+              <p className="text-xs text-[var(--negative)] mt-2" role="alert">
+                {confirmError}
+              </p>
+            )}
           </div>
           <IconButton
             icon={<X size={15} />}
             title="Close"
             onClick={onClose}
-            disabled={isLoading}
+            disabled={busy}
           />
         </div>
 
@@ -90,7 +108,7 @@ export default function ConfirmModal({
             type="button"
             variant="secondary"
             onClick={onClose}
-            disabled={isLoading}
+            disabled={busy}
             className="flex-1"
           >
             {cancelLabel}
@@ -99,10 +117,10 @@ export default function ConfirmModal({
             type="button"
             variant={styles.btnVariant}
             onClick={handleConfirm}
-            disabled={isLoading}
+            disabled={busy}
             className="flex-1"
           >
-            {isLoading ? 'Please wait…' : confirmLabel}
+            {busy ? 'Please wait…' : confirmLabel}
           </Button>
         </div>
       </div>

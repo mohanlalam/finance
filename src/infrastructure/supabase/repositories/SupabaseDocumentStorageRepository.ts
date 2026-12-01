@@ -10,6 +10,7 @@ import {
   decryptDocumentBlob,
 } from '../../../utils/documentCrypto';
 import { getHashedPin, ensureHashedPin } from '../../../utils/sessionStore';
+import { escapeHtml } from '../../../utils/formatters';
 import { logger } from '../../logging/logger';
 
 function sanitizeEnv(val: string | undefined): string {
@@ -202,6 +203,7 @@ export class SupabaseDocumentStorageRepository implements IDocumentStorageReposi
         if (newWindow && !newWindow.closed) {
           if (newWindow.document?.body) {
             newWindow.document.title = fileName;
+            const safeFileName = escapeHtml(fileName);
             if (isImage) {
               newWindow.document.body.innerHTML = `
                 <style>
@@ -212,9 +214,9 @@ export class SupabaseDocumentStorageRepository implements IDocumentStorageReposi
                   img { max-width: 95vw; max-height: 90vh; object-fit: contain; box-shadow: 0 8px 30px rgba(0,0,0,0.6); border-radius: 8px; }
                 </style>
                 <div class="toolbar">
-                  <a href="${objectUrl}" download="${fileName}" class="btn">⬇ Download</a>
+                  <a href="${objectUrl}" download="${safeFileName}" class="btn">Download</a>
                 </div>
-                <img src="${objectUrl}" alt="${fileName}" />
+                <img src="${objectUrl}" alt="${safeFileName}" />
               `;
             } else if (isPdf) {
               newWindow.document.body.innerHTML = `
@@ -297,19 +299,23 @@ export class SupabaseDocumentStorageRepository implements IDocumentStorageReposi
       throw new Error('Invalid storage path');
     }
 
-    // Encrypt client-side if PIN hash is available in active verified session
-    let filePayload: File | Blob = file;
+    // Fail-closed: confidential documents MUST be encrypted client-side before upload
+    let filePayload: File | Blob;
     try {
       let pinHash = getHashedPin();
       if (!pinHash) {
         pinHash = await ensureHashedPin();
       }
-      if (pinHash && isDocumentCryptoSupported()) {
-        const originalName = file instanceof File ? file.name : 'document.bin';
-        filePayload = await encryptDocumentFile(file, pinHash, originalName);
+      if (!pinHash || !isDocumentCryptoSupported()) {
+        throw new Error('Active encrypted session and Web Crypto support are required to upload documents.');
       }
+      const originalName = file instanceof File ? file.name : 'document.bin';
+      filePayload = await encryptDocumentFile(file, pinHash, originalName);
     } catch (encryptErr) {
-      console.warn('[storage] Client-side encryption skipped, uploading original:', encryptErr);
+      logger.error('[storage] Client-side encryption failed; aborting upload', encryptErr);
+      throw encryptErr instanceof Error
+        ? encryptErr
+        : new Error('Client-side document encryption failed; upload aborted.');
     }
 
     const formData = new FormData();

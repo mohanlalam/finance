@@ -30,7 +30,7 @@ export const HoldingDetailDrawer: React.FC<HoldingDetailDrawerProps> = ({
   const triggerRef = React.useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !holding) return;
     triggerRef.current = document.activeElement as HTMLElement;
     lockScroll();
 
@@ -68,7 +68,7 @@ export const HoldingDetailDrawer: React.FC<HoldingDetailDrawerProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       triggerRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, holding, onClose]);
 
   if (!isOpen || !holding) return null;
 
@@ -139,7 +139,9 @@ export const HoldingDetailDrawer: React.FC<HoldingDetailDrawerProps> = ({
               }`}>
                 {isUp ? <TrendingUp size={12} aria-hidden="true" /> : <TrendingDown size={12} aria-hidden="true" />}
                 <span>
-                  {isUp ? '+' : ''}{formatINR(todayPnLAmount)} ({formatPercent(holding.todayPnLPercent ?? 0)})
+                  {isBalancesHidden
+                    ? `•••• (${formatPercent(holding.todayPnLPercent ?? 0)})`
+                    : `${isUp ? '+' : ''}${formatINR(todayPnLAmount)} (${formatPercent(holding.todayPnLPercent ?? 0)})`}
                 </span>
               </div>
             </div>

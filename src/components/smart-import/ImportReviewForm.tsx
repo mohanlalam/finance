@@ -180,6 +180,239 @@ export const ImportReviewForm: React.FC<ImportReviewFormProps> = ({
         </div>
       )}
 
+      {/* Recurring Deposit (RD) Fields */}
+      {assetType === 'rd' && (
+        <div className="space-y-3">
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                Bank / Post Office *
+              </label>
+              {renderConfidenceBadge('institutionName', 'Bank / Post Office')}
+            </div>
+            <input
+              type="text"
+              value={formData.institutionName}
+              onChange={(e) => handleFieldChange('institutionName', e.target.value)}
+              className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              placeholder="e.g. HDFC Bank, Post Office RD"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Monthly Deposit (₹) *
+                </label>
+                {renderConfidenceBadge('monthlyDeposit', 'Monthly Deposit')}
+              </div>
+              <input
+                type="number"
+                value={formData.monthlyDeposit}
+                onChange={(e) => handleFieldChange('monthlyDeposit', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Interest Rate (% p.a.)
+                </label>
+                {renderConfidenceBadge('interestRate', 'Interest Rate')}
+              </div>
+              <input
+                type="number"
+                step="0.01"
+                value={formData.interestRate}
+                onChange={(e) => handleFieldChange('interestRate', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Start Date
+                </label>
+                {renderConfidenceBadge('startDate', 'Start Date')}
+              </div>
+              <input
+                type="date"
+                value={formData.startDate}
+                onChange={(e) => handleFieldChange('startDate', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Maturity Date
+                </label>
+                {renderConfidenceBadge('maturityDate', 'Maturity Date')}
+              </div>
+              <input
+                type="date"
+                value={formData.maturityDate}
+                onChange={(e) => handleFieldChange('maturityDate', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SIP Mutual Fund Fields */}
+      {assetType === 'sip' && (
+        <div className="space-y-3">
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                Fund / Scheme Name *
+              </label>
+              {renderConfidenceBadge('fundName', 'Fund Name')}
+            </div>
+            <input
+              type="text"
+              value={formData.fundName}
+              onChange={(e) => handleFieldChange('fundName', e.target.value)}
+              className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              placeholder="e.g. Parag Parikh Flexi Cap Fund"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Monthly SIP (₹) *
+                </label>
+                {renderConfidenceBadge('monthlySip', 'Monthly SIP')}
+              </div>
+              <input
+                type="number"
+                value={formData.monthlySip}
+                onChange={(e) => handleFieldChange('monthlySip', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Current Valuation (₹)
+                </label>
+                {renderConfidenceBadge('currentValuation', 'Current Valuation')}
+              </div>
+              <input
+                type="number"
+                value={formData.currentValuation}
+                onChange={(e) => handleFieldChange('currentValuation', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                Units
+              </label>
+              <input
+                type="number"
+                step="0.001"
+                value={formData.units}
+                onChange={(e) => handleFieldChange('units', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                Start Date
+              </label>
+              <input
+                type="date"
+                value={formData.startDate}
+                onChange={(e) => handleFieldChange('startDate', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Stocks Fields */}
+      {assetType === 'stocks' && (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Ticker Symbol *
+                </label>
+                {renderConfidenceBadge('symbol', 'Ticker Symbol')}
+              </div>
+              <input
+                type="text"
+                value={formData.symbol}
+                onChange={(e) => handleFieldChange('symbol', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors uppercase"
+                placeholder="e.g. RELIANCE"
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Stock Name
+                </label>
+                {renderConfidenceBadge('stockName', 'Stock Name')}
+              </div>
+              <input
+                type="text"
+                value={formData.stockName}
+                onChange={(e) => handleFieldChange('stockName', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+                placeholder="e.g. Reliance Industries Ltd"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Quantity *
+                </label>
+                {renderConfidenceBadge('quantity', 'Quantity')}
+              </div>
+              <input
+                type="number"
+                step="any"
+                value={formData.quantity}
+                onChange={(e) => handleFieldChange('quantity', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Avg Buy Price (₹) *
+                </label>
+                {renderConfidenceBadge('avgBuyPrice', 'Avg Buy Price')}
+              </div>
+              <input
+                type="number"
+                step="any"
+                value={formData.avgBuyPrice}
+                onChange={(e) => handleFieldChange('avgBuyPrice', e.target.value)}
+                className="w-full border border-[var(--border-subtle)] rounded-[var(--radius-medium)] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-[var(--accent-blue)] transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Gold Fields */}
       {assetType === 'gold' && (
         <div className="space-y-3">

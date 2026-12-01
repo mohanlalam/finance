@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
 
     // SIP Value
     const sipValue = (sip_accounts || []).reduce((sum, s) => {
-      return sum + Number(s.fallback_valuation || (Number(s.monthly_sip || 0) * 12));
+      return sum + Number(s.fallback_valuation || Number(s.monthly_sip || 0));
     }, 0);
 
     // Gold Value
@@ -173,9 +173,8 @@ Deno.serve(async (req: Request) => {
     // Real Estate Value
     const reValue = (real_estate || []).reduce((sum, r) => sum + Number(r.current_valuation || r.purchase_price || 0), 0);
 
-    // Historical timeline total_value preserves liquid financial assets (Stocks & ETFs + FDs).
-    // All individual asset breakdowns (stocks, fd, rd, sip, gold, real estate) are persisted separately in their respective columns.
-    const totalValue = stocksValue + fdValue;
+    // Historical timeline total_value aggregates liquid & deposit holdings (Stocks + FDs + RDs + SIPs).
+    const totalValue = stocksValue + fdValue + rdValue + sipValue;
     const snapshotDate = new Date().toISOString().split('T')[0];
 
     // 2. Upsert snapshot

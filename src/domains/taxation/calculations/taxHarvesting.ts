@@ -1,5 +1,6 @@
 import { Holding } from '../../../types/portfolio';
 import { CapitalGainsRates, INDIAN_TAX_RATES_2024 } from './capitalGains';
+import { parseLocalDate } from '../../../utils/dateUtils';
 
 export interface TaxHarvestingDetails {
   holding: Holding;
@@ -49,14 +50,18 @@ export function calculateTaxHarvesting(
     // Priority: explicit purchase_date, falling back to created_at
     const acquisitionDateStr = h.purchase_date || h.created_at;
     if (acquisitionDateStr) {
-      const ageMs = now - new Date(acquisitionDateStr).getTime();
-      isLTCG = ageMs >= ONE_YEAR_MS;
+      const parsedLocal = parseLocalDate(acquisitionDateStr);
+      const acquiredMs = !isNaN(parsedLocal) ? parsedLocal : new Date(acquisitionDateStr).getTime();
+      if (!isNaN(acquiredMs)) {
+        const ageMs = now - acquiredMs;
+        isLTCG = ageMs >= ONE_YEAR_MS;
+      }
     }
 
     const tickerUpper = (h.ticker || '').toUpperCase();
     const KNOWN_DEBT_GOLD_PATTERNS = [
       'GOLD', 'LIQUID', 'GILT', 'NIFTY10YR', 'TREPS', 'OVERNIGHT', 'DEBT', 'MONEYMARKET',
-      'BHARATBOND', 'EDELWEISS', 'SDL', 'CPSE'
+      'BHARATBOND', 'SDL'
     ];
     const isDebtOrGold = KNOWN_DEBT_GOLD_PATTERNS.some((pat) => tickerUpper.includes(pat));
 

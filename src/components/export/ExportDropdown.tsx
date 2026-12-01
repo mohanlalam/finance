@@ -8,6 +8,7 @@ import {
   FolderOpen,
   ShieldCheck,
   Upload,
+  Loader2,
 } from '../icons/AppIcons';
 import { Portfolio } from '../../types/portfolio';
 import { openPDFReportInNewTab } from '../../utils/pdfReport';
@@ -35,7 +36,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
+  // Close dropdown on outside click or Escape key
   useEffect(() => {
     if (!open) return;
     function handleClickOutside(e: MouseEvent) {
@@ -43,8 +44,17 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
         setOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [open]);
 
   function handleExportCSV() {
@@ -70,8 +80,9 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
   return (
     <div className="relative" ref={containerRef}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center justify-center w-8 h-8 sm:w-auto sm:px-3 sm:py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-blue)] border border-[var(--border-subtle)] rounded-[var(--radius-small)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] transition-colors ios-press cursor-pointer"
+        className="flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-auto sm:px-3 sm:py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-blue)] border border-[var(--border-subtle)] rounded-[var(--radius-small)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] transition-colors ios-press cursor-pointer"
         title="Import/Export Options"
         aria-expanded={open}
         aria-haspopup="true"
@@ -81,9 +92,11 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[var(--radius-large)] shadow-[var(--shadow-modal)] z-50 w-64 max-w-[calc(100vw-24px)] py-1">
+        <div className="absolute right-0 top-full mt-1 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[var(--radius-large)] shadow-[var(--shadow-modal)] z-50 w-64 max-w-[calc(100vw-24px)] py-1" role="menu">
           <div className="px-3 py-1.5 text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">Export &amp; Backup</div>
           <button
+            type="button"
+            role="menuitem"
             onClick={handleExportCSV}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
@@ -91,18 +104,22 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
             Full Export (CSV)
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={handleExportPDF}
             disabled={isGeneratingPDF}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left disabled:opacity-50 cursor-pointer"
           >
             {isGeneratingPDF ? (
-              <svg className="animate-spin h-3.5 w-3.5 text-rose-500" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+              <Loader2 size={14} className="animate-spin text-[var(--negative)]" />
             ) : (
-              <FileText size={14} className="text-rose-500" />
+              <FileText size={14} className="text-[var(--negative)]" />
             )}
             {isGeneratingPDF ? 'Generating...' : 'PDF Report (Print)'}
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={handleExportJSON}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
@@ -113,6 +130,8 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
           <div className="border-t border-[var(--border-subtle)] my-1" />
           <div className="px-3 py-1.5 text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">Restore &amp; Import</div>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => { onOpenRestore(); setOpen(false); }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)] transition-colors text-left cursor-pointer"
           >
@@ -120,6 +139,8 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
             Restore Backup (JSON with Preview)
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => { onOpenImport(); setOpen(false); }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)] transition-colors text-left cursor-pointer"
           >
@@ -130,6 +151,8 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
           <div className="border-t border-[var(--border-subtle)] my-1" />
           <div className="px-3 py-1.5 text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">Export Specific</div>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => { downloadFile(stocksToCSV(portfolios), `stocks-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv'); setOpen(false); }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
@@ -137,6 +160,8 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
             Stocks Only (CSV)
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => { downloadFile(fdsToCSV(portfolios), `fds-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv'); setOpen(false); }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
@@ -144,6 +169,8 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
             FDs Only (CSV)
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => { downloadFile(documentsToCSV(portfolios), `documents-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv'); setOpen(false); }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >

@@ -21,59 +21,51 @@ test.describe('Family Wealth Tracker - Smoke & E2E Workflows', () => {
   });
 
   test('Navigation - Switch family member tabs and asset classes', async ({ page }) => {
-    // Switch between family member tabs
-    const rammohanTab = page.locator('button:has-text("Rammohan")').first();
-    if (await rammohanTab.isVisible()) {
-      await rammohanTab.click();
-      await expect(page).toHaveURL(/.*rammohan.*/);
-    }
+    // Switch between family member tabs unconditionally
+    const rammohanTab = page.getByRole('tab', { name: /Rammohan/i }).first();
+    await expect(rammohanTab).toBeVisible();
+    await rammohanTab.click();
+    await expect(page).toHaveURL(/.*rammohan.*/);
 
-    const padmavathiTab = page.locator('button:has-text("Padmavathi")').first();
-    if (await padmavathiTab.isVisible()) {
-      await padmavathiTab.click();
-      await expect(page).toHaveURL(/.*padmavathi.*/);
-    }
+    const padmavathiTab = page.getByRole('tab', { name: /Padmavathi/i }).first();
+    await expect(padmavathiTab).toBeVisible();
+    await padmavathiTab.click();
+    await expect(page).toHaveURL(/.*padmavathi.*/);
 
-    const saiLaxmiTab = page.locator('button:has-text("Sai Laxmi")').first();
-    if (await saiLaxmiTab.isVisible()) {
-      await saiLaxmiTab.click();
-      await expect(page).toHaveURL(/.*sai-laxmi.*/);
-    }
+    const saiLaxmiTab = page.getByRole('tab', { name: /Sai Laxmi/i }).first();
+    await expect(saiLaxmiTab).toBeVisible();
+    await saiLaxmiTab.click();
+    await expect(page).toHaveURL(/.*(?:sai_laxmi|sailaxmi|sai-laxmi).*/);
   });
 
   test('Asset Registries - Quick Access Shortcuts navigation', async ({ page }) => {
-    // Click Fixed Deposits shortcut
-    const fdShortcut = page.locator('button[aria-label="Jump to Fixed Deposits"]').or(page.locator('button:has-text("Fixed Deposits")')).first();
-    if (await fdShortcut.isVisible()) {
-      await fdShortcut.click();
-      await expect(page.locator('text=Fixed Deposits').first()).toBeVisible();
-    }
+    // Click Fixed Deposits sidebar / nav shortcut
+    const fdNav = page.locator('aside, nav').locator('button:has-text("Fixed Deposits")').first();
+    await expect(fdNav).toBeVisible();
+    await fdNav.click();
+    await expect(page.locator('main').locator('text=Fixed Deposits').first()).toBeVisible();
 
-    // Click Gold shortcut
-    const goldShortcut = page.locator('button[aria-label="Jump to Gold Holdings"]').or(page.locator('button:has-text("Gold")')).first();
-    if (await goldShortcut.isVisible()) {
-      await goldShortcut.click();
-      await expect(page.locator('text=Gold Holdings').or(page.locator('text=Gold')).first()).toBeVisible();
-    }
+    // Click Gold sidebar / nav shortcut
+    const goldNav = page.locator('aside, nav').locator('button:has-text("Gold Holdings")').first();
+    await expect(goldNav).toBeVisible();
+    await goldNav.click();
+    await expect(page.locator('main').locator('text=Gold Holdings').or(page.locator('main').locator('text=Gold')).first()).toBeVisible();
   });
 
   test('Export & Backup Modal - Open and verify controls', async ({ page }) => {
-    // Open Export / Backup dropdown or modal if button present
-    const exportBtn = page.locator('button:has-text("Export")').or(page.locator('button:has-text("Backup")')).first();
-    if (await exportBtn.isVisible()) {
-      await exportBtn.click();
-      // Should show export options
-      await expect(page.locator('text=JSON').or(page.locator('text=CSV')).first()).toBeVisible();
-    }
+    const exportBtn = page.locator('button:has-text("Import/Export"), button[title*="Import/Export"]').first();
+    await expect(exportBtn).toBeVisible();
+    await exportBtn.click();
+    await expect(page.locator('text=Full Backup (JSON)').or(page.locator('text=Full Export (CSV)')).first()).toBeVisible();
   });
 
   test('Smart Import - Open modal and verify dropzone', async ({ page }) => {
-    // Trigger Smart Import
-    const importBtn = page.locator('button[aria-label*="Smart Import"]').or(page.locator('button:has-text("Smart Import")')).first();
-    if (await importBtn.isVisible()) {
-      await importBtn.click();
-      await expect(page.locator('text=Smart Import').or(page.locator('text=Drop files here'))).toBeVisible();
-    }
+    const importBtn = page.locator('button:has-text("Smart AI Import"), button[aria-label*="Smart"]').first();
+    await expect(importBtn).toBeVisible();
+    await importBtn.click();
+    await expect(
+      page.getByRole('dialog').locator('text=Smart AI Import').or(page.getByRole('dialog').locator('text=Drop')).first()
+    ).toBeVisible({ timeout: 10000 });
   });
 
   test('Offline Resilience - Remains functional when offline', async ({ page, context }) => {
@@ -82,7 +74,7 @@ test.describe('Family Wealth Tracker - Smoke & E2E Workflows', () => {
 
     // Verify UI does not crash and continues rendering
     await expect(page.locator('body')).not.toBeEmpty();
-    const familyHeader = page.locator('text=Family Wealth').or(page.locator('text=Family'));
+    const familyHeader = page.locator('text=Family Overview').or(page.locator('text=Portfolio Tracker')).first();
     await expect(familyHeader).toBeVisible();
 
     // Re-enable network

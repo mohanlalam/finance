@@ -172,15 +172,17 @@ export function SIPAccountCard({
             </button>
           )}
           <button
+            type="button"
             onClick={() => onOpenEdit(account)}
-            className="w-8 h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--accent-blue)] transition-colors ios-press"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-8 sm:h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--accent-blue)] transition-colors ios-press"
             aria-label="Edit SIP"
           >
             <Edit2 size={13} />
           </button>
           <button
+            type="button"
             onClick={() => onConfirmDelete(account)}
-            className="w-8 h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--negative-soft)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] transition-colors ios-press"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-8 sm:h-8 rounded-[var(--radius-small)] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--negative-soft)] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] transition-colors ios-press"
             aria-label="Delete SIP"
           >
             <Trash2 size={13} />
@@ -206,8 +208,9 @@ export function SIPAccountCard({
               if (navigator.share) {
                 navigator.share({ title: `SIP Summary`, text: summary }).catch(() => {});
               } else {
-                navigator.clipboard.writeText(summary);
-                addToast('Summary copied to clipboard!', 'success');
+                navigator.clipboard.writeText(summary)
+                  .then(() => addToast('Summary copied to clipboard!', 'success'))
+                  .catch(() => addToast('Unable to copy summary to clipboard', 'error'));
               }
             },
           },
@@ -227,6 +230,9 @@ export default React.memo(
   SIPAccountCard,
   (prev, next) =>
     prev.account.id === next.account.id &&
+    prev.account.fund_name === next.account.fund_name &&
+    prev.account.mf_scheme_code === next.account.mf_scheme_code &&
+    prev.account.liveNav === next.account.liveNav &&
     prev.account.monthly_sip === next.account.monthly_sip &&
     prev.account.expected_cagr === next.account.expected_cagr &&
     prev.account.units === next.account.units &&

@@ -31,9 +31,9 @@ export function calculateGoldValuation(
   rate24kPerGram: number = DEFAULT_GOLD_RATE_24K
 ): number {
   const weight = Number(weightGrams) || 0;
-  if (weight <= 0) return 0;
+  if (!Number.isFinite(weight) || weight <= 0) return 0;
   const rate = Number(rate24kPerGram);
-  if (rate <= 0) return 0;
+  if (!Number.isFinite(rate) || rate <= 0) return 0;
   const multiplier = getPurityMultiplier(purity);
   return Math.round(weight * rate * multiplier);
 }

@@ -1,7 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { extractAssetFromDocument } from '../../../utils/aiDocumentExtractor';
-import { deriveGoldRates } from '../../../utils/goldPricing';
-import { portfolioSyncService } from '../../portfolio/services/portfolioSyncService';
+import { deriveGoldRates, calculateGoldValuation } from '../../../utils/goldPricing';
 import { Portfolio } from '../../../types/portfolio';
 import {
   SmartImportFormData,
@@ -111,7 +110,27 @@ export function useSmartImportPipeline({
   const [saveMessage, setSaveMessage] = useState('');
 
   // Complete state teardown on open/close
+  const createdUrlsRef = useRef<string[]>([]);
+
+  const revokeTrackedUrls = useCallback(() => {
+    for (const u of createdUrlsRef.current) {
+      try {
+        URL.revokeObjectURL(u);
+      } catch {
+        // ignore
+      }
+    }
+    createdUrlsRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      revokeTrackedUrls();
+    };
+  }, [revokeTrackedUrls]);
+
   const resetAllState = useCallback(() => {
+    revokeTrackedUrls();
     setFile(null);
     setFilePreview(null);
     setIsProcessing(false);
@@ -127,19 +146,20 @@ export function useSmartImportPipeline({
     setSaveStep('IDLE');
     setSaveMessage('');
     setTargetPortfolio(resolveValidPortfolio());
-    portfolioSyncService.reset();
-  }, [resolveValidPortfolio]);
+  }, [resolveValidPortfolio, revokeTrackedUrls]);
 
   useEffect(() => {
     if (isOpen) {
       resetAllState();
       setTargetPortfolio(resolveValidPortfolio());
+    } else {
+      revokeTrackedUrls();
     }
-  }, [isOpen, resolveValidPortfolio, resetAllState]);
+  }, [isOpen, resolveValidPortfolio, resetAllState, revokeTrackedUrls]);
 
-  // Live spot rates
+  // Live spot rates (supports 24K, 22K, 18K, 14K hallmark purities)
   const goldRates = useMemo(() => deriveGoldRates(), []);
-  const currentLiveGoldRate = formData.purity === '22K' ? goldRates.rate22kPerGram : goldRates.rate24kPerGram;
+  const currentLiveGoldRate = calculateGoldValuation(1, formData.purity || '22K', goldRates.rate24kPerGram);
 
   /**
    * Helper to extract a single file with disambiguation and evidence heatmaps
@@ -149,6 +169,9 @@ export function useSmartImportPipeline({
     let preview = selectedFile.type.startsWith('image/')
       ? URL.createObjectURL(selectedFile)
       : null;
+    if (preview) {
+      createdUrlsRef.current.push(preview);
+    }
     let wasEnhanced = false;
     let contrastGainPct = 0;
 
@@ -159,6 +182,7 @@ export function useSmartImportPipeline({
         if (enhancement.wasEnhanced) {
           fileToExtract = enhancement.enhancedFile;
           preview = enhancement.previewUrl;
+          if (preview) createdUrlsRef.current.push(preview);
           wasEnhanced = true;
           contrastGainPct = enhancement.metrics?.contrastGainPct || 15;
         }
@@ -424,18 +448,16 @@ export function useSmartImportPipeline({
     }
   }, [activeBatchIndex, batchItems, extractedResult, formData, portfolios]);
 
-  // Update form data and sync back to active batch item
+  // Update form data and sync back to active batch item cleanly without nested state setters
   const handleFormDataChange = useCallback((updater: (prev: SmartImportFormData) => SmartImportFormData) => {
-    setFormData((prev) => {
-      const next = updater(prev);
-      if (batchItems.length > 0 && batchItems[activeBatchIndex]) {
-        const updated = [...batchItems];
-        updated[activeBatchIndex].formData = next;
-        setBatchItems(updated);
-      }
-      return next;
-    });
-  }, [activeBatchIndex, batchItems]);
+    const next = updater(formData);
+    setFormData(next);
+    if (batchItems.length > 0 && batchItems[activeBatchIndex]) {
+      setBatchItems((prevBatch) =>
+        prevBatch.map((b, idx) => (idx === activeBatchIndex ? { ...b, formData: next } : b))
+      );
+    }
+  }, [activeBatchIndex, batchItems, formData]);
 
   // Execute Save Pipeline (Single Item)
   const handleSave = async () => {
@@ -477,6 +499,8 @@ export function useSmartImportPipeline({
 
     setSaveStep('SAVING_ASSET');
     let successCount = 0;
+    let failCount = 0;
+    const savedIds = new Set<string>();
 
     for (let i = 0; i < readyItems.length; i++) {
       const item = readyItems[i];
@@ -496,15 +520,34 @@ export function useSmartImportPipeline({
 
       if (res.success) {
         successCount++;
-        item.status = 'saved';
+        savedIds.add(item.id);
+      } else {
+        failCount++;
       }
     }
 
+    if (savedIds.size > 0) {
+      setBatchItems((prev) =>
+        prev.map((item) => (savedIds.has(item.id) ? { ...item, status: 'saved' } : item))
+      );
+    }
+
+    if (successCount === 0) {
+      setSaveStep('ERROR');
+      setError(`Failed to import ${failCount} item(s). Review fields and retry.`);
+      showToast('Batch import failed', 'error');
+      return;
+    }
+
     setSaveStep('SUCCESS');
-    showToast(`Successfully batch imported ${successCount} assets across family registries!`, 'success');
-    setTimeout(() => {
-      onClose();
-    }, 600);
+    if (failCount > 0) {
+      showToast(`Imported ${successCount} asset(s); ${failCount} failed — review remaining items.`, 'error');
+    } else {
+      showToast(`Successfully batch imported ${successCount} assets across family registries!`, 'success');
+      setTimeout(() => {
+        onClose();
+      }, 600);
+    }
   };
 
   const isSaving = saveStep !== 'IDLE' && saveStep !== 'SUCCESS' && saveStep !== 'ERROR';

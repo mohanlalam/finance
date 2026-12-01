@@ -1,6 +1,6 @@
 # 💼 Family Portfolio Tracker — GEMINI.md (Project Architecture & Rules)
 
-_Last updated: 2026-12-01 — Architecture v3.5 (UI Design Audit Remediation, Tailwind v3 Hardening & Doc Sync)_
+_Last updated: 2026-12-01 — Architecture v3.6 (Full Codebase Security, Concurrency, Math & Infrastructure Audit)_
 
 > 📚 **Authoritative Documentation Suite (In One Place - Project Root)**:
 > 1. **[`PRD.md`](PRD.md)** — Product Requirements Document (Vision, Personas, Functional Specs, AI Engine, NFRs)
@@ -178,7 +178,7 @@ All core financial calculations are pure functions with zero UI, React, or datab
   * Browser storage (`indexedDB`, `localStorage`, `Notification`) and Web Worker APIs are wrapped in memory fallbacks and environment guards so tests execute cleanly in standard Node/JSDOM runners without mock leaks.
 * **Verification Pipeline**:
   * `npm run verify` orchestrates lint (`eslint .`), strict TypeScript checking (`tsc --noEmit`), and Vite bundle building (`vite build`).
-  * `npm test` (`vitest run`) executes the complete test suite across 56 test files and 350 unit/integration test cases (100% passing).
+  * `npm test` (`vitest run`) executes the complete test suite across 57 test files and 357 unit/integration test cases (100% passing).
 
 ---
 
@@ -263,6 +263,7 @@ All core financial calculations are pure functions with zero UI, React, or datab
 
 | Date | Version | Key Changes & Milestones |
 | :--- | :--- | :--- |
+| **2026-12-01** | `v3.6` | **Full Codebase Security, Concurrency, Math & Infrastructure Audit**: (1) Fixed `OfflineOutboxService.drain()` outer mutex deadlock, serialized IDB queue/LRU writes, and added `activeToken` timeout ownership in `PortfolioSyncService`; (2) Aligned XIRR/weighted-age cash flows with financial-only assets, fixed Newton-Raphson `-0.98` clamp fallback, initialized empty gold snapshot staleness properly, fixed RD Jan 31→Feb 28 tenure off-by-one, and guarded `todayPnL` + numeric coercions; (3) Hardened client security (HTML escaping in `pdfReport.ts` & `openSecureDocument`, CSV formula neutralization in `csvCell`, fail-closed document encryption & biometric fallback checks, session clear on lock) and Edge Functions (session `exp` check, `'all'` & unknown `asset_type` guards, 10MB/MIME upload checks, dual-tier `pin_rate_limits` + Gemini model allowlist, strict CSP, Vite proxy path allowlist & TLS verification); (4) Polished UI modal state/blur/privacy/accessibility, removed dead `Sparkline`/`DashboardWidgets`/`capture_all_screenshots.mjs`, aligned `Architecture.md` + `SKILL.md` + `e2e/smoke.spec.ts`, and added `auditRegressions.test.ts` (`57 test files / 357 tests`). |
 | **2026-12-01** | `v3.5` | **UI Design Audit Remediation & Documentation Sync**: (1) Eliminated all uncompiled Tailwind v4 utilities (`shadow-xs`, `backdrop-blur-xs`, `w-12.5`, `border-slate-850`) across 40+ components for strict Tailwind v3 (`^3.4.1`) compilation; (2) Refactored all 7 mobile asset registries from nested interactive `<div role="button">` + `<button>` to WCAG 4.1.2-compliant sibling `<button type="button">` rows with `44px+` touch targets; (3) Wired all 3 `Harvest` CTAs in `TaxHarvestingView.tsx` to an interactive FY25-26 trade-plan `<Modal>` with clipboard copy; (4) Purged remaining raw UI emojis and symbol characters (`✎`, `✨`, `⚠️`, `💼`, `⏳`, `🛡️`, etc.) in favor of `AppIcons.tsx` SVGs; (5) Changed `PieChart.tsx` breakpoint to `lg:flex-col 2xl:flex-row` to prevent desktop donut legend truncation, tokenized inline chart/card colors via `src/index.css`, migrated screen shells to `min-h-[100dvh]`, and synchronized root `.md` documentation (`56 test files / 350 tests`). |
 | **2026-11-18** | `v3.4` | **Exchange Quote Plumbing, Dev Proxy & Mobile Hero De-densification**: (1) Extended `MarketQuote` and Yahoo Finance provider with official exchange day extremes (`dayHigh`, `dayLow`, `prevClose`) for accurate post-market calculation; (2) Added Vite dev server proxy for Yahoo Finance query endpoints to streamline local development; (3) Streamlined `MobileHomeSummary.tsx` by removing experimental intraday peak clutter to uphold the strict 2-metric secondary cap; (4) Configured ESLint to permit underscore-prefixed intentionally unused arguments (`_arg`); (5) Verified 56 test files / 350 tests passing (100%). |
 | **2026-11-02** | `v3.3` | **Mobile Navigation Hardening, Reduced-Motion Compliance & Test Suite Expansion**: (1) Upgraded `MobileBottomNav.tsx` with `useReducedMotion()` hook and `getTransition()` helpers respecting `prefers-reduced-motion` media queries across all tab buttons and drawer sheet animations; (2) Hardened accessibility with ARIA roles (`role="status"`, `aria-label`), keyboard navigation, and robust focus trapping/restoration on drawer open/close; (3) Expanded test coverage with 43 comprehensive unit tests in `MobileBottomNav.test.tsx`; (4) Verified 56 test files / 350 tests passing (100%). |

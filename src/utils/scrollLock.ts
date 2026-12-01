@@ -18,14 +18,14 @@ let lockCount = 0;
 
 export function lockScroll(): void {
   lockCount++;
-  if (lockCount === 1) {
+  if (lockCount === 1 && typeof document !== 'undefined' && document.body) {
     document.body.style.overflow = 'hidden';
   }
 }
 
 export function unlockScroll(): void {
   lockCount = Math.max(0, lockCount - 1);
-  if (lockCount === 0) {
+  if (lockCount === 0 && typeof document !== 'undefined' && document.body) {
     document.body.style.overflow = '';
   }
 }
@@ -33,5 +33,7 @@ export function unlockScroll(): void {
 /** Force-reset the lock (e.g. on route change or app-level error recovery). */
 export function resetScrollLock(): void {
   lockCount = 0;
-  document.body.style.overflow = '';
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.style.overflow = '';
+  }
 }

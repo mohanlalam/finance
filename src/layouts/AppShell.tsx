@@ -17,7 +17,6 @@ const MobileHomeSummary = React.lazy(() => import('../components/MobileHomeSumma
 const MobileBottomNav = React.lazy(() => import('../components/MobileBottomNav'));
 const FloatingAddMenu = React.lazy(() => import('../components/FloatingAddMenu'));
 const AssetTabContent = React.lazy(() => import('../components/AssetTabContent'));
-const DashboardWidgets = React.lazy(() => import('../components/DashboardWidgets'));
 const AppShellModals = React.lazy(() => import('./AppShellModals'));
 
 import type { ImportRow } from '../components/ExportPanel'; // type-only: erased at build time
@@ -207,7 +206,7 @@ export default function AppShell() {
 
   const handleFloatingAddAsset = useCallback((type: AssetTab) => {
     setActiveAsset(type);
-    if (type !== 'home' && type !== 'widgets' && type !== 'tax') {
+    if (type !== 'home' && type !== 'tax') {
       setQuickAddTarget(type);
     }
   }, [setQuickAddTarget, setActiveAsset]);
@@ -380,20 +379,11 @@ export default function AppShell() {
     real_estate: 'Real Estate',
     insurance: 'Insurance Cover',
     documents: 'Document Vault',
-    widgets: 'Widgets',
     tax: 'Tax Harvesting',
   };
   const activeAssetLabel = isMobile ? (assetLabels[activeAsset] || '') : '';
 
   const visiblePortfolio = portfolio;
-
-  if (activeAsset === 'widgets') {
-    return (
-      <Suspense fallback={<div className="min-h-[100dvh] bg-[var(--app-background)]" />}>
-        <DashboardWidgets portfolios={portfolios} activePortfolio={portfolio} />
-      </Suspense>
-    );
-  }
 
   return (
     <div

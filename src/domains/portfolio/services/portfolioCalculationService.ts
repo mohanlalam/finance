@@ -1,5 +1,5 @@
 import { Portfolio, LiveStockQuote } from '../../../types/portfolio';
-import { calculateAggregatedPortfolioTotals } from '../calculations/portfolioTotals';
+import { calculateAggregatedPortfolioTotals, calcHoldingTodayPnL } from '../calculations/portfolioTotals';
 import { getFDInvestedAmount, getFDEffectiveValue } from '../../assets/fd/calculations/fdCompounding';
 import { getRDInvestedAmount, getRDEffectiveValue } from '../../assets/rd/calculations/rdCompounding';
 import { getSIPInvestedAmount, getSIPEffectiveValue } from '../../assets/sip/calculations/sipValuation';
@@ -11,11 +11,13 @@ export class PortfolioCalculationService {
   recalculateSinglePortfolio(portfolio: Portfolio): Portfolio {
     let stockInvested = 0;
     let stockCurrent = 0;
+    let todayPnL = 0;
     const holdings = portfolio.holdings || [];
     for (let i = 0; i < holdings.length; i++) {
       const h = holdings[i];
-      stockInvested += h.amountInvested;
-      stockCurrent += h.currentValue;
+      stockInvested += Number(h.amountInvested) || 0;
+      stockCurrent += Number(h.currentValue) || 0;
+      todayPnL += calcHoldingTodayPnL(h);
     }
 
     let fdInvested = 0;
@@ -84,6 +86,7 @@ export class PortfolioCalculationService {
       totalCurrentValue,
       totalPnL,
       totalPnLPercent,
+      todayPnL: roundToDecimals(todayPnL, 2),
       stocksValue: stockCurrent,
       fdValue: fdCurrent,
       rdValue: rdCurrent,

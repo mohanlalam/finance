@@ -17,6 +17,7 @@ interface UsePortfolioQueryResult {
   setNetWorthHistory: React.Dispatch<React.SetStateAction<NetWorthSnapshot[]>>;
   loadStatus: LoadStatus;
   loadError: string;
+  isAuthError: boolean;
   isUsingCachedData: boolean;
   isCacheStale: boolean;
   cacheUpdatedAt: Date | null;
@@ -30,6 +31,7 @@ export function usePortfolioQuery(onAuthExpired?: () => void): UsePortfolioQuery
   const [netWorthHistory, setNetWorthHistory] = useState<NetWorthSnapshot[]>([]);
   const [loadStatus, setLoadStatus] = useState<LoadStatus>('idle');
   const [loadError, setLoadError] = useState<string>('');
+  const [isAuthError, setIsAuthError] = useState(false);
   const [isUsingCachedData, setIsUsingCachedData] = useState(false);
   const [isCacheStaleFlag, setIsCacheStaleFlag] = useState(false);
   const [cacheUpdatedAt, setCacheUpdatedAt] = useState<Date | null>(null);
@@ -43,6 +45,7 @@ export function usePortfolioQuery(onAuthExpired?: () => void): UsePortfolioQuery
       try {
         const cached = await portfolioService.getOfflineCachedPortfolios();
         if (active && cached && !hasHydratedRef.current) {
+          hasHydratedRef.current = true;
           setPortfolios(sortPortfolios(cached.portfolios));
           setNetWorthHistory(cached.netWorthHistory);
           setIsUsingCachedData(true);
@@ -74,15 +77,18 @@ export function usePortfolioQuery(onAuthExpired?: () => void): UsePortfolioQuery
       setIsCacheStaleFlag(false);
       setLoadStatus('success');
       setLoadError('');
+      setIsAuthError(false);
       setLastUpdated(new Date());
     },
     onError: (err) => {
-      if (err instanceof AppApiError && err.code === 'auth') {
+      const authFailed = err instanceof AppApiError && err.code === 'auth';
+      setIsAuthError(authFailed);
+      if (authFailed) {
         onAuthExpired?.();
       }
       setLoadError(err instanceof Error ? err.message : 'Failed to load portfolio');
       // If we don't already have cached data in memory, set status to error
-      if (!hasHydratedRef.current && portfolios.length === 0) {
+      if (!hasHydratedRef.current && portfoliosLenRef.current === 0) {
         setLoadStatus('error');
       }
     },
@@ -126,6 +132,7 @@ export function usePortfolioQuery(onAuthExpired?: () => void): UsePortfolioQuery
     setNetWorthHistory,
     loadStatus: resolvedLoadStatus,
     loadError: resolvedLoadError,
+    isAuthError,
     isUsingCachedData,
     isCacheStale: isCacheStaleFlag,
     cacheUpdatedAt,
@@ -139,6 +146,7 @@ export function usePortfolioQuery(onAuthExpired?: () => void): UsePortfolioQuery
     setNetWorthHistory,
     resolvedLoadStatus,
     resolvedLoadError,
+    isAuthError,
     isUsingCachedData,
     isCacheStaleFlag,
     cacheUpdatedAt,

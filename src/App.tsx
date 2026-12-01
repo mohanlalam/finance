@@ -1,5 +1,6 @@
 import { useState, useEffect, Suspense, lazy, useCallback } from 'react';
 import { isSessionVerified, clearSessionVerification, ensureHashedPin, prewarmSessionCache } from './utils/auth';
+import { clearApiSessionCache } from './utils/apiClient';
 import PinLockScreen from './components/PinLockScreen';
 import DashboardLoading from './components/DashboardLoading';
 import { useAutoLock } from './hooks/useAutoLock';
@@ -9,6 +10,7 @@ export default function App() {
   const [pinVerified, setPinVerified] = useState(() => isSessionVerified());
   const handleLock = useCallback(() => {
     clearSessionVerification();
+    clearApiSessionCache();
     setPinVerified(false);
   }, []);
 
@@ -38,13 +40,31 @@ export default function App() {
         }
       };
 
-      if ('requestIdleCallback' in window) {
-        (window as unknown as { requestIdleCallback: (cb: () => void) => number }).requestIdleCallback(() => {
-          prefetch();
-        });
+      let ricId: number | undefined;
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      let cancelled = false;
+      const runPrefetch = () => {
+        if (!cancelled) void prefetch();
+      };
+
+      const win = window as unknown as {
+        requestIdleCallback?: (cb: () => void) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (win.requestIdleCallback) {
+        ricId = win.requestIdleCallback(runPrefetch);
       } else {
-        setTimeout(prefetch, 300);
+        timerId = setTimeout(runPrefetch, 300);
       }
+      return () => {
+        cancelled = true;
+        if (ricId !== undefined && win.cancelIdleCallback) {
+          win.cancelIdleCallback(ricId);
+        }
+        if (timerId !== undefined) {
+          clearTimeout(timerId);
+        }
+      };
     }
   }, [pinVerified]);
 

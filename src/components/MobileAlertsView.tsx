@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Landmark, Shield, Activity, FileText, Bell, AlertTriangle, CheckCircle2 } from './icons/AppIcons';
 import { Alert, AlertType, AlertSeverity } from '../hooks/useAlerts';
+import { lockScroll, unlockScroll } from '../utils/scrollLock';
 
 interface MobileAlertsViewProps {
   alerts: Alert[];
@@ -52,6 +53,47 @@ const SEVERITY_STYLES: Record<AlertSeverity, { bg: string; text: string }> = {
 
 export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDismissAll }: MobileAlertsViewProps) {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prevFocused = document.activeElement as HTMLElement | null;
+    lockScroll();
+
+    const rafId = requestAnimationFrame(() => {
+      const firstFocusable = dialogRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      firstFocusable?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelAnimationFrame(rafId);
+      unlockScroll();
+      window.removeEventListener('keydown', handleKeyDown);
+      prevFocused?.focus?.();
+    };
+  }, [onClose]);
 
   const tabs: { key: FilterTab; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -79,10 +121,11 @@ export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDi
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Active Portfolio Alerts"
-      className="fixed inset-0 bg-black/50 z-50 flex flex-col md:hidden"
+      className="fixed inset-0 bg-[var(--backdrop-overlay)] backdrop-blur-[2px] z-50 flex flex-col md:hidden"
     >
       <div className="flex-1 mt-12 bg-[var(--surface)] rounded-t-2xl flex flex-col shadow-xl overflow-hidden">
         {/* Header */}
@@ -97,6 +140,7 @@ export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDi
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="w-11 h-11 min-w-[44px] min-h-[44px] sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] ios-press transition-colors touch-manipulation cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
             aria-label="Close alerts"
@@ -120,6 +164,7 @@ export default function MobileAlertsView({ alerts, onClose, onDismissAlert, onDi
             return (
               <button
                 key={tab.key}
+                type="button"
                 role="tab"
                 aria-selected={isActive}
                 aria-controls="alerts-panel"

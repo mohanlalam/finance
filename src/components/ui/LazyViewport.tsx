@@ -20,6 +20,10 @@ export function LazyViewport({
 
   useEffect(() => {
     if (!ref.current) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsIntersected(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -76,6 +80,10 @@ export function LazyChartWrapper<TProps extends object>({
 
   useEffect(() => {
     if (!ref.current) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsIntersected(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

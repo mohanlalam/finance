@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { RDAccount, RDPayload } from '../../types/portfolio';
 import { getRDEffectiveValue } from '../../domains/assets/rd/calculations/rdCompounding';
 import { parseLocalDateObj } from '../../utils/dateUtils';
@@ -43,9 +43,17 @@ export function RDFormModal({
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const hasInitializedRef = useRef(false);
 
-  // Auto-fill values when editing
+  // Auto-fill values when opening modal
   useEffect(() => {
+    if (!isOpen) {
+      hasInitializedRef.current = false;
+      return;
+    }
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+
     const initialPortfolio = portfolioName === 'all' ? (portfolioOptions[0]?.name || 'rammohan') : portfolioName;
     if (editingAccount) {
       setFormPortfolio(initialPortfolio);
@@ -69,7 +77,8 @@ export function RDFormModal({
       setNotes('');
     }
     setError('');
-  }, [editingAccount, isOpen, portfolioName, portfolioOptions]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingAccount, isOpen, portfolioName]);
 
   const calculateMaturity = useCallback(() => {
     const p = parseFloat(monthlyDeposit);
@@ -78,10 +87,9 @@ export function RDFormModal({
     const m = maturityDate ? parseLocalDateObj(maturityDate) : new Date();
 
     if (!isNaN(p) && !isNaN(r) && s && m && !isNaN(s.getTime()) && !isNaN(m.getTime())) {
-      // Temporary mock object to invoke compound calculator
       const tempAccount: RDAccount = {
-        id: '',
-        portfolio_id: '',
+        id: editingAccount?.id || '',
+        portfolio_id: editingAccount?.portfolio_id || '',
         bank_name: '',
         monthly_deposit: p,
         interest_rate: r,
@@ -89,16 +97,12 @@ export function RDFormModal({
         maturity_date: maturityDate,
         maturity_amount: 0,
         status: 'active',
-        contributions: [],
+        contributions: editingAccount?.contributions || [],
       };
       const val = getRDEffectiveValue(tempAccount, m);
       setMaturityAmount(val.toFixed(2));
     }
-  }, [monthlyDeposit, interestRate, startDate, maturityDate]);
-
-  useEffect(() => {
-    calculateMaturity();
-  }, [startDate, monthlyDeposit, interestRate, maturityDate, calculateMaturity]);
+  }, [monthlyDeposit, interestRate, startDate, maturityDate, editingAccount]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,8 +160,6 @@ export function RDFormModal({
       setLoading(false);
     }
   };
-
-  if (!isOpen) return null;
 
   return (
     <Modal
@@ -320,7 +322,8 @@ export function RDFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer"
+              disabled={loading}
+              className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -337,11 +340,12 @@ export function RDFormModal({
             <div className="pt-2 border-t border-[var(--border-subtle)]">
               <button
                 type="button"
+                disabled={loading}
                 onClick={() => {
                   onClose();
                   onDelete(editingAccount);
                 }}
-                className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press"
+                className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press disabled:opacity-50"
               >
                 <Trash2 size={16} />
                 Delete Recurring Deposit

@@ -40,11 +40,13 @@ export function portfoliosToJSON(portfolios: Portfolio[]): string {
 }
 
 export function csvCell(value: unknown): string {
-  const text = value === null || value === undefined ? '' : String(value);
-  if (/[",\r\n]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
+  const raw = value === null || value === undefined ? '' : String(value);
+  // Mitigate CSV/spreadsheet formula injection (DDE) for values starting with =, +, -, @, tab, or CR
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
   }
-  return text;
+  return safe;
 }
 
 export function csvRow(values: unknown[]): string {

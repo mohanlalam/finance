@@ -1,6 +1,5 @@
 import { getFromIDBCache, setInIDBCache, removeFromIDBCache } from '../../../infrastructure/cache/indexedDbCache';
 import { PortfolioService } from './portfolioService';
-import { portfolioSyncService } from './portfolioSyncService';
 import { logger } from '../../../infrastructure/logging/logger';
 import { AssetPayload } from '../../../types/portfolio';
 
@@ -25,11 +24,18 @@ const MAX_RETRY_COUNT = 5;
 
 export class OfflineOutboxService {
   private isDraining = false;
+  private queueOpChain: Promise<void> = Promise.resolve();
   private syncListeners = new Set<(pendingCount: number) => void>();
   private service?: PortfolioService;
 
   constructor(service?: PortfolioService) {
     this.service = service;
+  }
+
+  private runQueueOp<T>(op: () => Promise<T>): Promise<T> {
+    const res = this.queueOpChain.then(op, op);
+    this.queueOpChain = res.then(() => undefined, () => undefined);
+    return res;
   }
 
   setPortfolioService(service: PortfolioService): void {
@@ -61,31 +67,35 @@ export class OfflineOutboxService {
   }
 
   async enqueue(type: MutationType, params: Record<string, unknown>): Promise<QueuedMutation> {
-    const queue = await this.getQueue();
-    const item: QueuedMutation = {
-      id: `outbox_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
-      type,
-      params,
-      timestamp: Date.now(),
-      retryCount: 0,
-    };
+    return this.runQueueOp(async () => {
+      const queue = await this.getQueue();
+      const item: QueuedMutation = {
+        id: `outbox_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+        type,
+        params,
+        timestamp: Date.now(),
+        retryCount: 0,
+      };
 
-    queue.push(item);
-    await setInIDBCache(OUTBOX_STORAGE_KEY, queue);
-    this.notifyListeners(queue.length);
-    logger.info(`[Outbox] Queued mutation: ${type} (${item.id})`);
-    return item;
+      queue.push(item);
+      await setInIDBCache(OUTBOX_STORAGE_KEY, queue);
+      this.notifyListeners(queue.length);
+      logger.info(`[Outbox] Queued mutation: ${type} (${item.id})`);
+      return item;
+    });
   }
 
   async remove(id: string): Promise<void> {
-    const queue = await this.getQueue();
-    const filtered = queue.filter((m) => m.id !== id);
-    if (filtered.length === 0) {
-      await removeFromIDBCache(OUTBOX_STORAGE_KEY);
-    } else {
-      await setInIDBCache(OUTBOX_STORAGE_KEY, filtered);
-    }
-    this.notifyListeners(filtered.length);
+    return this.runQueueOp(async () => {
+      const queue = await this.getQueue();
+      const filtered = queue.filter((m) => m.id !== id);
+      if (filtered.length === 0) {
+        await removeFromIDBCache(OUTBOX_STORAGE_KEY);
+      } else {
+        await setInIDBCache(OUTBOX_STORAGE_KEY, filtered);
+      }
+      this.notifyListeners(filtered.length);
+    });
   }
 
   async getPendingCount(): Promise<number> {
@@ -126,45 +136,45 @@ export class OfflineOutboxService {
         }
 
         try {
-          await portfolioSyncService.runMutation(async () => {
-            switch (item.type) {
-              case 'ADD_PORTFOLIO':
-                await svc.addPortfolio(
-                  item.params.name as string,
-                  item.params.label as string
-                );
-                break;
-              case 'RENAME_PORTFOLIO':
-                await svc.renamePortfolio(
-                  item.params.id as string,
-                  item.params.newLabel as string
-                );
-                break;
-              case 'DELETE_PORTFOLIO':
-                await svc.deletePortfolio(item.params.id as string);
-                break;
-              case 'ADD_ASSET':
-                await svc.addAsset(
-                  item.params.assetType as string,
-                  item.params.portfolioName as string,
-                  item.params.payload as AssetPayload
-                );
-                break;
-              case 'UPDATE_ASSET':
-                await svc.updateAsset(
-                  item.params.assetType as string,
-                  item.params.id as string,
-                  item.params.payload as Partial<AssetPayload>
-                );
-                break;
-              case 'DELETE_ASSET':
-                await svc.deleteAsset(
-                  item.params.assetType as string,
-                  item.params.id as string
-                );
-                break;
-            }
-          });
+          // Each PortfolioService method acquires portfolioSyncService.runMutation internally;
+          // wrapping in an outer runMutation would deadlock the non-reentrant mutex queue.
+          switch (item.type) {
+            case 'ADD_PORTFOLIO':
+              await svc.addPortfolio(
+                item.params.name as string,
+                item.params.label as string
+              );
+              break;
+            case 'RENAME_PORTFOLIO':
+              await svc.renamePortfolio(
+                item.params.id as string,
+                item.params.newLabel as string
+              );
+              break;
+            case 'DELETE_PORTFOLIO':
+              await svc.deletePortfolio(item.params.id as string);
+              break;
+            case 'ADD_ASSET':
+              await svc.addAsset(
+                item.params.assetType as string,
+                item.params.portfolioName as string,
+                item.params.payload as AssetPayload
+              );
+              break;
+            case 'UPDATE_ASSET':
+              await svc.updateAsset(
+                item.params.assetType as string,
+                item.params.id as string,
+                item.params.payload as Partial<AssetPayload>
+              );
+              break;
+            case 'DELETE_ASSET':
+              await svc.deleteAsset(
+                item.params.assetType as string,
+                item.params.id as string
+              );
+              break;
+          }
 
           await this.remove(item.id);
           synced++;
@@ -172,13 +182,17 @@ export class OfflineOutboxService {
           logger.error(`[Outbox] Failed to sync mutation ${item.id}:`, err);
           failed++;
           item.retryCount = (item.retryCount || 0) + 1;
-          const currentQueue = await this.getQueue();
-          const idx = currentQueue.findIndex((m) => m.id === item.id);
-          if (idx !== -1) {
-            currentQueue[idx] = item;
-            await setInIDBCache(OUTBOX_STORAGE_KEY, currentQueue);
+          await this.runQueueOp(async () => {
+            const currentQueue = await this.getQueue();
+            const idx = currentQueue.findIndex((m) => m.id === item.id);
+            if (idx !== -1) {
+              currentQueue[idx] = item;
+              await setInIDBCache(OUTBOX_STORAGE_KEY, currentQueue);
+            }
+          });
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            break;
           }
-          break;
         }
       }
 

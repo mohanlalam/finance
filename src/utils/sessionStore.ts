@@ -44,10 +44,14 @@ try {
     const legacyCustomHash = localStorage.getItem(LEGACY_CUSTOM_HASH_KEY);
     if (legacyCustomHash) {
       // Migrate to salted, domain-separated verifier and delete the reusable hash
-      void hashPin(`vault_custom_pin_verifier:${legacyCustomHash}`).then((verifier) => {
-        localStorage.setItem(CUSTOM_VERIFIER_KEY, verifier);
-        localStorage.removeItem(LEGACY_CUSTOM_HASH_KEY);
-      });
+      void hashPin(`vault_custom_pin_verifier:${legacyCustomHash}`)
+        .then((verifier) => {
+          localStorage.setItem(CUSTOM_VERIFIER_KEY, verifier);
+          localStorage.removeItem(LEGACY_CUSTOM_HASH_KEY);
+        })
+        .catch(() => {
+          // ignore WebCrypto/storage error in restricted environments
+        });
     }
   }
 } catch {
@@ -169,7 +173,7 @@ export function markSessionVerified(hashedPin?: string, sessionToken?: string): 
   if (hashedPin) {
     _inMemoryHashedPin = hashedPin;
     sessionStorage.setItem(HASH_KEY, hashedPin);
-    void setOfflinePinVerifier(hashedPin);
+    void setOfflinePinVerifier(hashedPin).catch(() => {});
   }
   if (sessionToken) {
     setSessionToken(sessionToken);

@@ -184,7 +184,12 @@ export function PortfolioProvider({ children, onAuthExpired }: PortfolioProvider
 
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const lastSnapshot = localStorage.getItem('finance_last_snapshot_date');
+    let lastSnapshot: string | null = null;
+    try {
+      lastSnapshot = typeof localStorage !== 'undefined' ? localStorage.getItem('finance_last_snapshot_date') : null;
+    } catch {
+      lastSnapshot = null;
+    }
     if (lastSnapshot === todayStr) {
       // Already snapshotted today in a previous session — mark fired and skip
       snapshotFiredRef.current = true;
@@ -196,7 +201,13 @@ export function PortfolioProvider({ children, onAuthExpired }: PortfolioProvider
     const timer = setTimeout(() => {
       triggerNetWorthSnapshot()
         .then(() => {
-          localStorage.setItem('finance_last_snapshot_date', todayStr);
+          try {
+            if (typeof localStorage !== 'undefined') {
+              localStorage.setItem('finance_last_snapshot_date', todayStr);
+            }
+          } catch {
+            // ignore storage errors
+          }
           logger.info('[portfolio] daily net worth snapshot recorded', { date: todayStr });
         })
         .catch((err) => {

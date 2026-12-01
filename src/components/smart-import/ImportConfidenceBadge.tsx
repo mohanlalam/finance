@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FieldStatus } from '../../domains/smart-import/types';
-import { Eye, CheckCircle2, AlertTriangle } from '../icons/AppIcons';
+import { Eye, CheckCircle2, AlertTriangle, X } from '../icons/AppIcons';
 
 interface ImportConfidenceBadgeProps {
   confidence?: number;
@@ -42,7 +42,7 @@ export const ImportConfidenceBadge: React.FC<ImportConfidenceBadgeProps> = ({
   if (status === 'missing') {
     return (
       <span
-        className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 select-none ${className}`}
+        className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--negative-soft)] text-[var(--negative)] border border-[var(--negative)]/30 select-none ${className}`}
       >
         Missing
       </span>
@@ -53,10 +53,10 @@ export const ImportConfidenceBadge: React.FC<ImportConfidenceBadgeProps> = ({
   const isMedium = confidence >= 0.70;
 
   const badgeColor = isHigh
-    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
+    ? 'bg-[var(--positive-soft)] text-[var(--positive)] border-[var(--positive)]/30 hover:opacity-90'
     : isMedium
-    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
-    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/25';
+    ? 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/30 hover:opacity-90'
+    : 'bg-[var(--negative-soft)] text-[var(--negative)] border-[var(--negative)]/30 hover:opacity-90';
 
   const badgeIcon = isHigh ? (
     <CheckCircle2 size={10} />
@@ -80,7 +80,7 @@ export const ImportConfidenceBadge: React.FC<ImportConfidenceBadgeProps> = ({
 
       {/* Visual Hallucination Safeguard / Evidence Popover */}
       {showTooltip && (
-        <div className="absolute right-0 top-full mt-1.5 z-50 w-72 p-3 rounded-[var(--radius-small)] bg-[var(--surface)] border border-[var(--border-subtle)] shadow-xl text-left animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 top-full mt-1.5 z-50 w-72 p-3 rounded-[var(--radius-small)] bg-[var(--surface)] border border-[var(--border-subtle)] shadow-xl text-left animate-fade-in">
           <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-blue)]">
@@ -95,9 +95,10 @@ export const ImportConfidenceBadge: React.FC<ImportConfidenceBadgeProps> = ({
             <button
               type="button"
               onClick={() => setShowTooltip(false)}
-              className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-xs cursor-pointer"
+              aria-label="Close evidence tooltip"
+              className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-0.5 cursor-pointer"
             >
-              ✕
+              <X size={13} aria-hidden="true" />
             </button>
           </div>
 

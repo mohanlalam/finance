@@ -361,7 +361,7 @@ project antigravity/
 The repository enforces strict verification across unit, integration, and browser end-to-end suites:
 
 ```bash
-# Run Vitest test suite across 56 test files and 350 tests (100% passing)
+# Run Vitest test suite across 57 test files and 357 tests (100% passing)
 npm test
 
 # Run Playwright browser E2E tests (9 tests: 6 smoke + 3 deep CRUD workflows)
@@ -384,7 +384,7 @@ npm run verify
 | `src/domains/smart-import/__tests__/` | 2 | Smart import tests (financialValidation, duplicateDetection) |
 | `src/infrastructure/cache/__tests__/` | 2 | Offline cache hydration & LRU cache tests (offlineHydration, lruCache) |
 | `src/infrastructure/logging/__tests__/` | 1 | Credential redaction and logging tests |
-| **Total** | **56 files / 350 tests** | **100% passing** |
+| **Total** | **57 files / 357 tests** | **100% passing** |
 
 ---
 
@@ -456,7 +456,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 | Script | Command | Description |
 |---|---|---|
 | **Dev Server** | `npm run dev` | Start Vite dev server with HMR |
-| **Unit Tests** | `npm test` | Run Vitest unit & integration tests (56 test files / 350 tests, 100% passing) |
+| **Unit Tests** | `npm test` | Run Vitest unit & integration tests (57 test files / 357 tests, 100% passing) |
 | **E2E Tests** | `npm run test:e2e` | Run Playwright browser E2E tests (9 tests across smoke and CRUD specs) |
 | **Build** | `npm run build` | Production build to `dist/` |
 | **Preview** | `npm run preview` | Preview the production build locally |

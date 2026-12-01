@@ -82,7 +82,8 @@ export function calculateWeightedAge(portfolio: Portfolio): number {
   const holdings = portfolio.holdings || [];
   for (const stock of holdings) {
     const amt = Math.max(0, Number(stock.amountInvested) || 0);
-    const age = processDate((stock as { created_at?: string }).created_at) ??
+    const age = processDate(stock.purchase_date) ??
+                processDate((stock as { created_at?: string }).created_at) ??
                 processDate((stock as { createdAt?: string }).createdAt) ??
                 processDate((portfolio as { created_at?: string }).created_at) ??
                 processDate((portfolio as { createdAt?: string }).createdAt) ??
@@ -91,21 +92,8 @@ export function calculateWeightedAge(portfolio: Portfolio): number {
     totalInvested += amt;
   }
 
-  const goldHoldings = portfolio.goldHoldings || [];
-  for (const gold of goldHoldings) {
-    const amt = Math.max(0, Number(gold.purchase_price) || 0);
-    const age = processDate(gold.purchase_date) ?? 1.0;
-    weightedTimeSum += amt * age;
-    totalInvested += amt;
-  }
-
-  const realEstate = portfolio.realEstate || [];
-  for (const re of realEstate) {
-    const amt = Math.max(0, Number(re.purchase_price) || 0);
-    const age = processDate(re.purchase_date) ?? 2.0;
-    weightedTimeSum += amt * age;
-    totalInvested += amt;
-  }
+  // Note: Gold Holdings and Real Estate are tracked standalone and excluded from financial
+  // totalInvested / totalCurrentValue, so they are omitted here to match portfolio cash flows.
 
   if (isNaN(totalInvested) || totalInvested <= 0) return 1.0;
   const res = weightedTimeSum / totalInvested;
@@ -220,7 +208,8 @@ export function getPortfolioCashFlows(portfolio: Portfolio, target: CashFlow[] =
     const hLen = holdings.length;
     for (let i = 0; i < hLen; i++) {
       const stock = holdings[i];
-      const date = (stock as { created_at?: string }).created_at ||
+      const date = stock.purchase_date ||
+                   (stock as { created_at?: string }).created_at ||
                    (stock as { createdAt?: string }).createdAt ||
                    (portfolio as { created_at?: string }).created_at ||
                    (portfolio as { createdAt?: string }).createdAt ||
@@ -229,31 +218,8 @@ export function getPortfolioCashFlows(portfolio: Portfolio, target: CashFlow[] =
     }
   }
 
-  if (portfolio.goldHoldings) {
-    for (let i = 0; i < portfolio.goldHoldings.length; i++) {
-      const g = portfolio.goldHoldings[i];
-      if (!g) continue;
-      const inv = Number(g.purchase_price);
-      if (isNaN(inv) || inv <= 0) continue;
-      const d = g.purchase_date && !isNaN(parseLocalDate(g.purchase_date))
-        ? g.purchase_date
-        : nowStr;
-      cashflows.push({ date: d, amount: -inv });
-    }
-  }
-
-  if (portfolio.realEstate) {
-    for (let i = 0; i < portfolio.realEstate.length; i++) {
-      const re = portfolio.realEstate[i];
-      if (!re) continue;
-      const inv = Number(re.purchase_price);
-      if (isNaN(inv) || inv <= 0) continue;
-      const d = re.purchase_date && !isNaN(parseLocalDate(re.purchase_date))
-        ? re.purchase_date
-        : nowStr;
-      cashflows.push({ date: d, amount: -inv });
-    }
-  }
+  // Gold & Real Estate are excluded from portfolio.totalCurrentValue (standalone assets),
+  // so omitting their outflows keeps XIRR terminal valuation and cash flows consistent.
 
   return cashflows;
 }

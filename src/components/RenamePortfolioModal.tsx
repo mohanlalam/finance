@@ -22,13 +22,13 @@ export default React.memo(function RenamePortfolioModal({
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (target) {
+    if (isOpen && target) {
       setRenameLabel(target.label);
       setError('');
+    } else if (!isOpen) {
+      setError('');
     }
-  }, [target]);
-
-  if (!target) return null;
+  }, [isOpen, target]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,7 +51,7 @@ export default React.memo(function RenamePortfolioModal({
 
   return (
     <Modal
-      isOpen={isOpen}
+      isOpen={isOpen && !!target}
       onClose={onClose}
       ariaLabel="Rename Portfolio"
       preventClose={submitting}

@@ -1,6 +1,7 @@
 import { documentStorageService } from '../../../compositionRoot';
 import { normalizeToIsoDate } from '../../../utils/aiDocumentExtractor';
-import { deriveGoldRates } from '../../../utils/goldPricing';
+import { calculateGoldValuation, deriveGoldRates } from '../../../utils/goldPricing';
+import { formatLocalDate } from '../../../utils/dateUtils';
 import { SmartImportFormData, ImportSaveStep } from '../types';
 
 export interface PersistenceCallbacks {
@@ -96,22 +97,22 @@ export async function executeImportPersistence(
       const units = parseFloat(formData.units) || 0;
       const curVal = parseFloat(formData.currentValuation) || (units > 0 && nav > 0 ? Math.round(units * nav) : 0);
 
+      const startDate = normalizeToIsoDate(formData.startDate) || formatLocalDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
       const res = await addAsset('sip', targetPortfolio, {
         fund_name: formData.fundName.trim() || 'Mutual Fund SIP',
         fundName: formData.fundName.trim() || 'Mutual Fund SIP',
         folio_number: formData.folioNumber,
         folioNumber: formData.folioNumber,
-        monthly_investment: monthly,
-        monthlyInvestment: monthly,
-        sip_date: parseInt(formData.sipDate, 10) || 1,
-        sipDate: parseInt(formData.sipDate, 10) || 1,
-        nav: nav,
-        units: units,
-        current_valuation: curVal,
-        currentValuation: curVal,
+        monthly_sip: monthly,
+        monthlySip: monthly,
+        start_date: startDate,
+        startDate: startDate,
+        next_sip_date: normalizeToIsoDate(formData.maturityDate) || null,
         expected_cagr: parseFloat(formData.expectedCagr) || 12,
         expectedCagr: parseFloat(formData.expectedCagr) || 12,
-        status: 'active',
+        units: units,
+        fallback_valuation: curVal,
+        fallbackValuation: curVal,
         notes: formData.notes,
       }, { reload: false });
       createdAssetId = extractAssetId(res);
@@ -123,9 +124,10 @@ export async function executeImportPersistence(
       }
 
       const rates = deriveGoldRates();
-      const liveRate = formData.purity === '22K' ? rates.rate22kPerGram : rates.rate24kPerGram;
-      const curVal = grams > 0 ? Math.round(grams * liveRate) : pPrice;
-      const pDate = normalizeToIsoDate(formData.startDate) || new Date().toISOString().split('T')[0];
+      const purity = formData.purity || '24K';
+      const curVal = grams > 0 ? calculateGoldValuation(grams, purity, rates.rate24kPerGram) : pPrice;
+      const now = new Date();
+      const pDate = normalizeToIsoDate(formData.startDate) || formatLocalDate(now.getFullYear(), now.getMonth(), now.getDate());
 
       const res = await addAsset('gold', targetPortfolio, {
         item_name: formData.itemName.trim() || 'Gold Holding',
@@ -208,14 +210,15 @@ export async function executeImportPersistence(
       const storagePath = documentStorageService.generateStoragePath(targetPortfolio, assetType, file.name);
       
       try {
-        await documentStorageService.uploadDocument('investment-documents', storagePath, file);
-        
+        const uploadRes = await documentStorageService.uploadDocument('investment-documents', storagePath, file);
+        const persistedPath = uploadRes?.path || storagePath;
+
         // 4. Linking Document Record
         onStepChange('LINKING_DOCUMENT', 'Linking document to asset...');
         await addAsset('document', targetPortfolio, {
           name: file.name,
-          filePath: storagePath,
-          file_path: storagePath,
+          filePath: persistedPath,
+          file_path: persistedPath,
           fileType: file.type,
           file_type: file.type,
           linkedAssetType: assetType,

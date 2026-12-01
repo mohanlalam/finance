@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Check, Loader2, TrendingUp, TrendingDown, ArrowRightLeft, Trash2 } from './icons/AppIcons';
 import Modal from './Modal';
 import { Button } from './ui/Button';
@@ -30,6 +30,15 @@ export default function EditStockModal({
   const [targetPortfolio, setTargetPortfolio] = useState<string>(currentPortfolioName || '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isOpen && holding) {
+      setQty(String(holding.qty));
+      setAvgPrice(String(holding.avgPrice));
+      setTargetPortfolio(currentPortfolioName || '');
+      setError('');
+    }
+  }, [isOpen, holding, currentPortfolioName]);
 
   // Live calculated preview metrics
   const numericQty = Math.max(0, parseFloat(qty) || 0);
@@ -235,7 +244,7 @@ export default function EditStockModal({
         )}
 
         {error && (
-          <p className="text-xs font-semibold text-[var(--negative)] bg-[var(--negative-soft)] p-3 rounded-[var(--radius-medium)] border border-[var(--negative)]/30">
+          <p role="alert" className="text-xs font-semibold text-[var(--negative)] bg-[var(--negative-soft)] p-3 rounded-[var(--radius-medium)] border border-[var(--negative)]/30">
             {error}
           </p>
         )}

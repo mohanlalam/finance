@@ -2,7 +2,7 @@
  * AppIcons.tsx — Inline SVG drop-ins for every lucide-react icon used in the
  * critical post-unlock render path (AppShell, Header, MobileBottomNav,
  * MobileHomeSummary, FamilyTabBar, SummaryCards, SectionErrorBoundary,
- * DashboardLoading, QuickActions, FloatingAddMenu, SearchBar, AssetTabContent).
+ * DashboardLoading, QuickActions, FloatingAddMenu, AssetTabContent).
  *
  * Identical prop API to lucide components (size, className) so callers only
  * need to change their import path — no usage-site changes required.

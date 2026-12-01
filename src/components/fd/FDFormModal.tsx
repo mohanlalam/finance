@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FixedDeposit } from '../../types/portfolio';
 import { calculateFDMaturityValue } from '../../domains/assets/fd/calculations/fdCompounding';
 import Modal from '../Modal';
@@ -43,8 +43,16 @@ export const FDFormModal = React.memo(function FDFormModal({
   const [targetPortfolio, setTargetPortfolio] = useState(defaultTargetPort);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
+    if (!isOpen) {
+      hasInitializedRef.current = false;
+      return;
+    }
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+
     const resolvedPort = portfolioName === 'all' ? (portfolioOptions[0]?.name || 'rammohan') : portfolioName;
     if (editingFd) {
       setBankName(editingFd.bank_name || '');
@@ -68,7 +76,8 @@ export const FDFormModal = React.memo(function FDFormModal({
       setTargetPortfolio(resolvedPort);
     }
     setError(null);
-  }, [editingFd, portfolioName, portfolioOptions, isOpen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingFd, portfolioName, isOpen]);
 
   const calculateMaturity = useCallback(() => {
     const p = parseFloat(principal);
@@ -210,7 +219,8 @@ export const FDFormModal = React.memo(function FDFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer"
+            disabled={loading}
+            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -227,11 +237,12 @@ export const FDFormModal = React.memo(function FDFormModal({
           <div className="pt-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
+              disabled={loading}
               onClick={() => {
                 onClose();
                 onDelete(editingFd);
               }}
-              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press"
+              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press disabled:opacity-50"
             >
               <Trash2 size={16} />
               Delete Fixed Deposit

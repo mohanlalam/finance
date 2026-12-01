@@ -256,7 +256,7 @@ export const GoldFormModal = React.memo(function GoldFormModal({
         }
       }
 
-      // Upload and link all supporting documents
+      // Upload and link all supporting documents (remove succeeded items to prevent duplicate uploads on retry)
       if (pendingFiles.length > 0) {
         for (const doc of pendingFiles) {
           const storagePath = generateDocumentStoragePath(targetPortfolio, 'gold', doc.file.name);
@@ -270,6 +270,7 @@ export const GoldFormModal = React.memo(function GoldFormModal({
             linkedAssetId: assetId || null,
             expiryDate: doc.expiryDate || null,
           });
+          setPendingFiles((prev) => prev.filter((p) => p !== doc));
         }
       }
 
@@ -474,7 +475,8 @@ export const GoldFormModal = React.memo(function GoldFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer"
+            disabled={loading}
+            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -491,11 +493,12 @@ export const GoldFormModal = React.memo(function GoldFormModal({
           <div className="pt-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
+              disabled={loading}
               onClick={() => {
                 onClose();
                 onDelete(editingHolding);
               }}
-              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press"
+              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press disabled:opacity-50"
             >
               <Trash2 size={16} />
               Delete Gold Holding

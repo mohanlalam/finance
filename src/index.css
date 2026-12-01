@@ -559,24 +559,6 @@ h3, .text-card-title {
   color: var(--text-tertiary);
 }
 
-/* Sparkline draw-on-mount animation */
-@keyframes sparklineDraw {
-  from {
-    stroke-dashoffset: 300;
-    opacity: 0.3;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-
-.animate-sparkline-draw {
-  stroke-dasharray: 300;
-  stroke-dashoffset: 300;
-  animation: sparklineDraw 0.85s var(--ios-spring) forwards;
-}
-
 /* Number value change pop */
 @keyframes valuePop {
   0% {

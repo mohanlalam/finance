@@ -159,6 +159,12 @@ Deno.serve(async (req: Request) => {
       }
 
       const formattedName = name.toLowerCase().trim().replace(/\s+/g, '-');
+      if (!formattedName || formattedName === 'all') {
+        return new Response(JSON.stringify({ error: "Reserved or empty portfolio name" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
 
       const { data, error } = await supabase
         .from("portfolios")
@@ -550,6 +556,11 @@ Deno.serve(async (req: Request) => {
         table = "documents";
       } else if (asset_type === "portfolio") {
         table = "portfolios";
+      } else {
+        return new Response(JSON.stringify({ error: `Invalid asset_type '${String(asset_type)}'` }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       const { error } = await supabase
@@ -578,7 +589,24 @@ Deno.serve(async (req: Request) => {
         .filter((seg) => seg.length > 0 && seg !== ".." && seg !== ".")
         .join("/");
       if (!file || !cleanPath) {
-        throw new Error("File and valid storage path are required");
+        return new Response(JSON.stringify({ error: "File and valid storage path are required" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+      if (file.size > MAX_UPLOAD_BYTES) {
+        return new Response(JSON.stringify({ error: "File size exceeds 10MB limit" }), {
+          status: 413,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const ALLOWED_UPLOAD_MIME_PREFIXES = ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "application/octet-stream", ""];
+      if (!ALLOWED_UPLOAD_MIME_PREFIXES.includes((file.type || "").toLowerCase())) {
+        return new Response(JSON.stringify({ error: "Unsupported document MIME type" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       // Unconditionally strip any client-provided UUID prefix and generate server-side UUID to prevent collision and spoofing
@@ -637,9 +665,14 @@ Deno.serve(async (req: Request) => {
       if (bucket !== "investment-documents") {
         throw new Error("Invalid storage bucket. Only 'investment-documents' is allowed.");
       }
+      const cleanListPath = String(path || "")
+        .split("/")
+        .map((seg: string) => seg.trim().replace(/[^\w.-]/g, "_"))
+        .filter((seg: string) => seg.length > 0 && seg !== ".." && seg !== ".")
+        .join("/");
       const { data, error } = await supabase.storage
         .from(bucket)
-        .list(path, { limit: 100 });
+        .list(cleanListPath, { limit: 100 });
       if (error) throw error;
       return new Response(JSON.stringify({ files: data }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -761,27 +794,11 @@ Deno.serve(async (req: Request) => {
     });
   } catch (e: unknown) {
     console.error("Error in holdings-crud function:", e);
-    let message: string;
-    if (e instanceof Error) {
-      message = e.message;
-    } else if (e && typeof e === 'object') {
-      message = (e as any).message || (e as any).error_description || JSON.stringify(e);
-    } else {
-      message = String(e);
-    }
-
-    const details = e && typeof e === 'object' && 'details' in e ? (e as any).details : null;
-    const hint = e && typeof e === 'object' && 'hint' in e ? (e as any).hint : null;
-    const code = e && typeof e === 'object' && 'code' in e ? (e as any).code : null;
-
     return new Response(
       JSON.stringify({
-        error: message,
-        details,
-        hint,
-        code
+        error: e instanceof Error && e.message.startsWith("Invalid") ? e.message : "Internal server error",
       }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: e instanceof Error && e.message.startsWith("Invalid") ? 400 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

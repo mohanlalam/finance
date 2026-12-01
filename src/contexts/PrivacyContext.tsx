@@ -11,13 +11,24 @@ const PrivacyContext = createContext<PrivacyContextType | undefined>(undefined);
 
 export function PrivacyProvider({ children }: { children: ReactNode }) {
   const [isBalancesHidden, setIsBalancesHidden] = useState(() => {
-    return localStorage.getItem('privacy_hide_balances') === 'true';
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      return localStorage.getItem('privacy_hide_balances') === 'true';
+    } catch {
+      return false;
+    }
   });
 
   const toggleHideBalances = useCallback(() => {
     setIsBalancesHidden((prev) => {
       const newVal = !prev;
-      localStorage.setItem('privacy_hide_balances', newVal.toString());
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('privacy_hide_balances', newVal.toString());
+        }
+      } catch {
+        // ignore storage restrictions
+      }
       return newVal;
     });
   }, []);

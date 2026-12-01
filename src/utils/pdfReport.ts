@@ -1,6 +1,6 @@
 import { Portfolio } from '../types/portfolio';
 import { APP_NAME } from '../shared/constants';
-import { formatINR, formatPercent, getFDEffectiveValue } from './formatters';
+import { formatINR, formatPercent, getFDEffectiveValue, escapeHtml } from './formatters';
 import { estimateTodayPnL } from '../domains/portfolio/calculations/portfolioTotals';
 import { getSIPEffectiveValue } from '../domains/assets/sip/calculations/sipValuation';
 import { getRDEffectiveValue } from '../domains/assets/rd/calculations/rdCompounding';
@@ -30,7 +30,7 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>Portfolio Report - ${label}</title>
+      <title>Portfolio Report - ${escapeHtml(label)}</title>
       <style>
         @media print {
           body { padding: 0 !important; }
@@ -107,8 +107,8 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
     <body>
       <div class="header">
         <div>
-          <h1>${APP_NAME}</h1>
-          <h2>${label} Report</h2>
+          <h1>${escapeHtml(APP_NAME)}</h1>
+          <h2>${escapeHtml(label)} Report</h2>
         </div>
         <div class="header-meta">
           Generated on: ${new Date().toLocaleString('en-IN', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -152,9 +152,9 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
           { label: 'Real Estate', value: reValue }
         ].filter(a => a.value > 0).sort((a, b) => b.value - a.value).map(a => `
           <tr>
-            <td>${a.label}</td>
+            <td>${escapeHtml(a.label)}</td>
             <td class="text-right">${formatINR(a.value)}</td>
-            <td class="text-right">${((a.value / totalCurrentValue) * 100).toFixed(1)}%</td>
+            <td class="text-right">${totalCurrentValue > 0 ? ((a.value / totalCurrentValue) * 100).toFixed(1) : '0.0'}%</td>
           </tr>
         `).join('')}
       </table>
@@ -179,9 +179,9 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allStocks.map(h => `
           <tr>
-            <td>${h.portfolioLabel}</td>
-            <td><strong>${h.ticker}</strong></td>
-            <td>${h.stockName}</td>
+            <td>${escapeHtml(h.portfolioLabel)}</td>
+            <td><strong>${escapeHtml(h.ticker)}</strong></td>
+            <td>${escapeHtml(h.stockName)}</td>
             <td class="text-right">${h.qty}</td>
             <td class="text-right">${formatINR(h.avgPrice)}</td>
             <td class="text-right">${formatINR(h.ltp)}</td>
@@ -215,12 +215,12 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allFDs.map(f => `
           <tr>
-            <td>${f.portfolioLabel}</td>
-            <td>${f.bank_name}</td>
+            <td>${escapeHtml(f.portfolioLabel)}</td>
+            <td>${escapeHtml(f.bank_name)}</td>
             <td class="text-right">${formatINR(Number(f.principal_amount))}</td>
-            <td class="text-right">${f.interest_rate}%</td>
-            <td>${f.start_date}</td>
-            <td>${f.maturity_date || 'N/A'}</td>
+            <td class="text-right">${escapeHtml(f.interest_rate)}%</td>
+            <td>${escapeHtml(f.start_date)}</td>
+            <td>${escapeHtml(f.maturity_date || 'N/A')}</td>
             <td class="text-right"><strong>${formatINR(getFDEffectiveValue(f))}</strong></td>
           </tr>
         `).join('')}
@@ -244,11 +244,11 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allRDs.map(r => `
           <tr>
-            <td>${r.portfolioLabel}</td>
-            <td>${r.bank_name}</td>
+            <td>${escapeHtml(r.portfolioLabel)}</td>
+            <td>${escapeHtml(r.bank_name)}</td>
             <td class="text-right">${formatINR(Number(r.monthly_deposit))}</td>
-            <td class="text-right">${r.interest_rate}%</td>
-            <td>${r.maturity_date || 'N/A'}</td>
+            <td class="text-right">${escapeHtml(r.interest_rate)}%</td>
+            <td>${escapeHtml(r.maturity_date || 'N/A')}</td>
             <td class="text-right"><strong>${formatINR(getRDEffectiveValue(r))}</strong></td>
           </tr>
         `).join('')}
@@ -272,10 +272,10 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allSIPs.map(s => `
           <tr>
-            <td>${s.portfolioLabel}</td>
-            <td>${s.fund_name}</td>
+            <td>${escapeHtml(s.portfolioLabel)}</td>
+            <td>${escapeHtml(s.fund_name)}</td>
             <td class="text-right">${formatINR(Number(s.monthly_sip))}</td>
-            <td class="text-right">${s.units || 0}</td>
+            <td class="text-right">${escapeHtml(s.units || 0)}</td>
             <td class="text-right">${s.liveNav ? formatINR(s.liveNav) : 'N/A'}</td>
             <td class="text-right"><strong>${formatINR(getSIPEffectiveValue(s))}</strong></td>
           </tr>
@@ -300,10 +300,10 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allGold.map(g => `
           <tr>
-            <td>${g.portfolioLabel}</td>
-            <td>${g.item_name}</td>
-            <td>${g.purity}</td>
-            <td class="text-right">${g.weight_grams}</td>
+            <td>${escapeHtml(g.portfolioLabel)}</td>
+            <td>${escapeHtml(g.item_name)}</td>
+            <td>${escapeHtml(g.purity)}</td>
+            <td class="text-right">${escapeHtml(g.weight_grams)}</td>
             <td class="text-right">${formatINR(Number(g.purchase_price))}</td>
             <td class="text-right"><strong>${formatINR(Number(g.current_valuation))}</strong></td>
           </tr>
@@ -328,10 +328,10 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allRE.map(r => `
           <tr>
-            <td>${r.portfolioLabel}</td>
-            <td>${r.property_name}</td>
-            <td style="text-transform: capitalize;">${r.property_type}</td>
-            <td>${r.location || '-'}</td>
+            <td>${escapeHtml(r.portfolioLabel)}</td>
+            <td>${escapeHtml(r.property_name)}</td>
+            <td style="text-transform: capitalize;">${escapeHtml(r.property_type)}</td>
+            <td>${escapeHtml(r.location || '-')}</td>
             <td class="text-right">${formatINR(Number(r.purchase_price))}</td>
             <td class="text-right"><strong>${formatINR(Number(r.current_valuation))}</strong></td>
           </tr>
@@ -357,13 +357,13 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
         </tr>
         ${allInsurance.map(i => `
           <tr>
-            <td>${i.portfolioLabel}</td>
-            <td>${i.policy_name}</td>
-            <td>${i.provider}</td>
-            <td style="text-transform: capitalize;">${i.insurance_type}</td>
+            <td>${escapeHtml(i.portfolioLabel)}</td>
+            <td>${escapeHtml(i.policy_name)}</td>
+            <td>${escapeHtml(i.provider)}</td>
+            <td style="text-transform: capitalize;">${escapeHtml(i.insurance_type)}</td>
             <td class="text-right">${formatINR(Number(i.sum_assured))}</td>
             <td class="text-right">${formatINR(Number(i.premium_amount))}</td>
-            <td>${i.renewal_date || 'N/A'}</td>
+            <td>${escapeHtml(i.renewal_date || 'N/A')}</td>
           </tr>
         `).join('')}
       </table>
@@ -372,7 +372,7 @@ export function generatePDFReport(portfolios: Portfolio[], label: string = 'Fami
 
   html += `
       <div class="footer">
-        <p>This report is auto-generated by ${APP_NAME}.</p>
+        <p>This report is auto-generated by ${escapeHtml(APP_NAME)}.</p>
         <p>Prices and valuations are approximate and subject to market risks. Not to be used for taxation purposes.</p>
       </div>
       <script>
@@ -403,4 +403,11 @@ export function openPDFReportInNewTab(portfolios: Portfolio[], label?: string) {
     a.click();
     document.body.removeChild(a);
   }
+  setTimeout(() => {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore
+    }
+  }, 60_000);
 }

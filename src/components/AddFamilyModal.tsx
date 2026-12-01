@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, UserPlus, Loader2 } from './icons/AppIcons';
 import Modal from './Modal';
 import { Button } from './ui/Button';
@@ -19,6 +19,14 @@ export default React.memo(function AddFamilyModal({
   const [newFamilyName, setNewFamilyName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) {
+      setNewFamilyLabel('');
+      setNewFamilyName('');
+      setError('');
+    }
+  }, [isOpen]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

@@ -21,12 +21,20 @@ export const DEFAULT_MAX_CACHE_ENTRIES = 100;
 
 export const PROTECTED_CACHE_KEYS = new Set([
   'portfolio_offline_outbox_v1',
+  'family_portfolios_offline_cache',
   'finance_portfolio_cache_v1',
   LRU_META_KEY,
 ]);
 
 const memoryStore = new Map<string, string>();
 let inMemoryLruMeta: Record<string, CacheEntryMeta> = {};
+let lruMetaChain: Promise<void> = Promise.resolve();
+
+function serializeLruMetaOp<T>(fn: () => Promise<T>): Promise<T> {
+  const next = lruMetaChain.then(fn, fn);
+  lruMetaChain = next.then(() => undefined, () => undefined);
+  return next;
+}
 
 function isIndexedDBAvailable(): boolean {
   return typeof indexedDB !== 'undefined';
@@ -173,17 +181,23 @@ export async function getFromIDBCache<T>(key: string, timeoutMs = 1500): Promise
   }
 
   try {
+    let timerId: ReturnType<typeof setTimeout> | undefined;
     const raw = await Promise.race([
-      idb.get(key),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+      idb.get(key).finally(() => {
+        if (timerId !== undefined) clearTimeout(timerId);
+      }),
+      new Promise<null>((resolve) => {
+        timerId = setTimeout(() => resolve(null), timeoutMs);
+      }),
     ]);
     if (!raw) return null;
 
-    // Asynchronously update lastAccessed without blocking caller
-    void loadLruMeta().then((meta) => {
+    // Asynchronously update lastAccessed without blocking caller or racing metadata writes
+    void serializeLruMetaOp(async () => {
+      const meta = await loadLruMeta();
       if (meta[key]) {
         meta[key].lastAccessed = Date.now();
-        void saveLruMeta(meta);
+        await saveLruMeta(meta);
       }
     });
 
@@ -216,16 +230,18 @@ export async function setInIDBCache<T>(key: string, value: T): Promise<void> {
   try {
     await idb.set(key, serialized);
 
-    // Update LRU metadata and enforce budget
-    const meta = await loadLruMeta();
-    meta[key] = {
-      key,
-      sizeBytes,
-      lastAccessed: now,
-      updatedAt: now,
-    };
-    await saveLruMeta(meta);
-    await enforceCacheStorageBudget();
+    // Update LRU metadata and enforce budget inside serialized chain
+    await serializeLruMetaOp(async () => {
+      const meta = await loadLruMeta();
+      meta[key] = {
+        key,
+        sizeBytes,
+        lastAccessed: now,
+        updatedAt: now,
+      };
+      await saveLruMeta(meta);
+      await enforceCacheStorageBudget();
+    });
   } catch (err) {
     logger.warn(`Failed to write key '${key}' to IndexedDB:`, { error: String(err) });
   }
@@ -240,11 +256,13 @@ export async function removeFromIDBCache(key: string): Promise<void> {
 
   try {
     await idb.del(key);
-    const meta = await loadLruMeta();
-    if (meta[key]) {
-      delete meta[key];
-      await saveLruMeta(meta);
-    }
+    await serializeLruMetaOp(async () => {
+      const meta = await loadLruMeta();
+      if (meta[key]) {
+        delete meta[key];
+        await saveLruMeta(meta);
+      }
+    });
   } catch (err) {
     logger.warn(`Failed to delete key '${key}' from IndexedDB:`, { error: String(err) });
   }

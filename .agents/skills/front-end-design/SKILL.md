@@ -16,7 +16,7 @@ tools: [claude, cursor, codex, antigravity]
 ## When to Use
 
 - Use when the user asks to create, improve, or review frontend UI with strong design taste and anti-generic constraints.
-- Use when React, Next.js, Tailwind, motion, component states, typography, spacing, color, or responsive behavior need senior-level design judgment.
+- Use when Vite, React 18, Tailwind CSS v3.4, motion, component states, typography, spacing, color, or responsive behavior need senior-level design judgment.
 - Use when the output must override common LLM UI biases such as centered heroes, purple gradients, card overuse, poor states, and fragile layouts.
 
 ## Example
@@ -42,14 +42,11 @@ tools: [claude, cursor, codex, antigravity]
 ## 2. DEFAULT ARCHITECTURE & CONVENTIONS
 Unless the user explicitly specifies a different stack, adhere to these structural constraints to maintain consistency:
 
-* **DEPENDENCY VERIFICATION [MANDATORY]:** Before importing ANY 3rd party library (e.g. `framer-motion`, `lucide-react`, `zustand`), you MUST check `package.json`. If the package is missing, you MUST output the installation command (e.g. `npm install package-name`) before providing the code. **Never** assume a library exists.
-* **Framework & Interactivity:** React or Next.js. Default to Server Components (`RSC`).
-    * **RSC SAFETY:** Global state works ONLY in Client Components. In Next.js, wrap providers in a `"use client"` component.
-    * **INTERACTIVITY ISOLATION:** If Sections 4 or 7 (Motion/Liquid Glass) are active, the specific interactive UI component MUST be extracted as an isolated leaf component with `'use client'` at the very top. Server Components must exclusively render static layouts.
-* **State Management:** Use local `useState`/`useReducer` for isolated UI. Use global state strictly for deep prop-drilling avoidance.
-* **Styling Policy:** Use Tailwind CSS (v3/v4) for 90% of styling.
-    * **TAILWIND VERSION LOCK:** Check `package.json` first. Do not use v4 syntax in v3 projects.
-    * **T4 CONFIG GUARD:** For v4, do NOT use `tailwindcss` plugin in `postcss.config.js`. Use `@tailwindcss/postcss` or the Vite plugin.
+* **DEPENDENCY VERIFICATION [MANDATORY]:** Before importing ANY 3rd party library (e.g. `recharts`, `lucide-react`, `framer-motion`), you MUST check `package.json`. For this repository (Family Portfolio Tracker), icons MUST use `src/components/icons/AppIcons.tsx` and charts/animations use native SVG/Canvas + CSS spring keyframes (`index.css`). **Never** assume an external library exists.
+* **Framework & Runtime:** Vite 8 + React 18 client-side SPA/PWA (`index.html` + `src/App.tsx`). All components run in the browser (do not emit Next.js `'use client'` directives or Server Components).
+* **State Management:** Use local `useState`/`useReducer` for isolated UI. Use global state (`PortfolioContext` split into Entities/Status/Actions) strictly for shared domain state.
+* **Styling Policy:** Use Tailwind CSS **v3.4** (`tailwind.config.js`) alongside CSS custom properties in `src/index.css`.
+    * **TAILWIND VERSION LOCK:** Check `package.json` first. This project uses Tailwind v3.4 (`^3.4.1`) — **never** use Tailwind v4 syntax (`@import "tailwindcss"`, `@theme`, `@utility`, arbitrary `@variant`). All theme tokens live in `Design.md §2` and `src/index.css`.
 * **ANTI-EMOJI POLICY [CRITICAL]:** NEVER use emojis in code, markup, text content, or alt text. Replace symbols with high-quality icons (Radix, Phosphor) or clean SVG primitives. Emojis are BANNED.
 * **Responsiveness & Spacing:**
   * Standardize breakpoints (`sm`, `md`, `lg`, `xl`).
@@ -96,7 +93,7 @@ To actively combat generic AI designs, systematically implement these high-end c
 * **Magnetic Micro-physics (If MOTION_INTENSITY > 5):** Implement buttons that pull slightly toward the mouse cursor. **CRITICAL:** NEVER use React `useState` for magnetic hover or continuous animations. Use EXCLUSIVELY Framer Motion's `useMotionValue` and `useTransform` outside the React render cycle to prevent performance collapse on mobile.
 * **Perpetual Micro-Interactions:** When `MOTION_INTENSITY > 5`, embed continuous, infinite micro-animations (Pulse, Typewriter, Float, Shimmer, Carousel) in standard components (avatars, status dots, backgrounds). Apply premium Spring Physics (`type: "spring", stiffness: 100, damping: 20`) to all interactive elements—no linear easing.
 * **Layout Transitions:** Always utilize Framer Motion's `layout` and `layoutId` props for smooth re-ordering, resizing, and shared element transitions across state changes.
-* **Staggered Orchestration:** Do not mount lists or grids instantly. Use `staggerChildren` (Framer) or CSS cascade (`animation-delay: calc(var(--index) * 100ms)`) to create sequential waterfall reveals. **CRITICAL:** For `staggerChildren`, the Parent (`variants`) and Children MUST reside in the identical Client Component tree. If data is fetched asynchronously, pass the data as props into a centralized Parent Motion wrapper.
+* **Staggered Orchestration:** Use CSS cascade delays (`animation-delay` + `.animate-fade-in`) and `MotionConfig`/reduced-motion support (`prefers-reduced-motion`) rather than adding heavy animation runtime dependencies.
 
 ## 5. PERFORMANCE GUARDRAILS
 * **DOM Cost:** Apply grain/noise filters exclusively to fixed, pointer-event-none pseudo-elements (e.g., `fixed inset-0 z-50 pointer-events-none`) and NEVER to scrolling containers to prevent continuous GPU repaints and mobile performance degradation.

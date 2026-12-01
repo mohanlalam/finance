@@ -71,9 +71,13 @@ export function calculateXIRR(cashflows: CashFlow[]): number {
     if (Math.abs(dy) < 1e-12) break;
 
     let rNext = r - y / dy;
-    if (rNext <= -0.99) rNext = -0.98;
+    let clamped = false;
+    if (rNext <= -0.99) {
+      rNext = -0.98;
+      clamped = true;
+    }
 
-    if (Math.abs(rNext - r) < epsilon) {
+    if (!clamped && Math.abs(rNext - r) < epsilon) {
       if (rNext > -0.99 && rNext < 3.0 && !isNaN(rNext)) return rNext;
       break;
     }

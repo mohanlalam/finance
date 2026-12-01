@@ -1,6 +1,6 @@
 # 🧠 Architectural Memory & Engineering Lessons — Family Portfolio Tracker
 
-**Document Version**: 3.5  
+**Document Version**: 3.6  
 **Purpose**: Persistent engineering memory, incident post-mortems, and architectural decision records (ADRs).  
 **Protocol**: After any bug fix, user correction, or major architectural decision, append an entry to prevent regression.  
 
@@ -67,6 +67,11 @@
 - **Context**: A full UI design audit found uncompiled Tailwind v4 utility classes (`shadow-xs`, `backdrop-blur-xs`, `w-12.5`, `border-slate-850`), dead CTA buttons in `TaxHarvestingView`, WCAG 4.1.2 nested `<button>` inside `<div role="button">` across 7 mobile registries, residual raw UI emojis, `PieChart` desktop legend truncation at `xl:`, and `100vh` mobile viewport bounce (`min-h-screen`).
 - **Decision**: Replaced all Tailwind v4 utilities with v3-compiled classes across 40+ files; refactored all 7 mobile list registries to sibling `<button type="button">` architecture with `44px+` touch targets; wired all 3 Tax Harvesting CTAs to an interactive FY25-26 trade-plan `<Modal>`; purged raw UI emojis in favor of zero-dependency `AppIcons.tsx` SVGs; adjusted `PieChart` wrapping to `lg:flex-col 2xl:flex-row`; tokenized theme colors via `src/index.css`; and migrated full-page wrappers to `min-h-[100dvh]`.
 - **Consequence**: All CSS utilities compile cleanly in Tailwind v3.4.1, zero dead UI CTAs remain, full WCAG 4.1.2 interactive nesting compliance is achieved, and desktop Donut legends render cleanly without truncation.
+
+### ADR-013: Full-Repo Concurrency, Fail-Closed Security & Regression Testing (`v3.6`)
+- **Context**: A post-UI audit of remaining hooks, services, math modules, Edge Functions, build config, and CI pipelines surfaced a mutex deadlock in `OfflineOutboxService.drain()`, timeout token ownership races in `PortfolioSyncService`, standalone asset inclusion inside financial-only XIRR cash flows, empty-storage gold snapshot staleness initialized as fresh, unescaped HTML in PDF/secure-preview helpers, plaintext biometric PIN fallback paths, proxy/CORS/TLS relaxation, and stale `widgets` dead code.
+- **Decision**: Removed the outer mutex lock around `drain()`, added monotonic `activeToken` guards in `PortfolioSyncService`, excluded standalone Gold & Real Estate from financial portfolio cash flows while fixing Newton-Raphson clamp fallback, enforced HTML escaping / CSV formula prefix neutralization / fail-closed Web Crypto & Edge Function session/rate-limit checks, hardened Vite dev proxy & CSP, removed dead widget/screenshot files, and added `auditRegressions.test.ts` covering all core regressions.
+- **Consequence**: Zero mutex deadlocks or race resets, mathematically aligned XIRR metrics, fail-closed client & server security posture, and 100% pass rate across 57 test suites (357 tests).
 
 ---
 

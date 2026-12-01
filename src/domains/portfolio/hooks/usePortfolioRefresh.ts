@@ -26,7 +26,13 @@ export function usePortfolioRefresh({
     }
   });
 
+  const lastPriceFetchRef = useRef<Date | null>(lastPriceFetch);
+  useEffect(() => {
+    lastPriceFetchRef.current = lastPriceFetch;
+  }, [lastPriceFetch]);
+
   const setLastPriceFetch = useCallback((date: Date) => {
+    lastPriceFetchRef.current = date;
     setLastPriceFetchState(date);
     try {
       localStorage.setItem('finance_last_price_fetch', date.toISOString());
@@ -80,7 +86,9 @@ export function usePortfolioRefresh({
         if (now - lastRefreshRef.current >= VISIBILITY_REFRESH_COOLDOWN) {
           lastRefreshRef.current = now;
           onReload().catch(() => {});
-          if (isPriceStale) {
+          const lastFetched = lastPriceFetchRef.current;
+          const staleNow = lastFetched ? now - lastFetched.getTime() > STOCK_PRICE_CACHE_TTL : true;
+          if (staleNow) {
             refreshPrices().catch(() => {});
           }
         }
@@ -91,7 +99,7 @@ export function usePortfolioRefresh({
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [onReload, isPriceStale, refreshPrices]);
+  }, [onReload, refreshPrices]);
 
   // ── Automatic 1-hour background refresh ──────────────────────────────────
   // Fires every hour regardless of tab focus: reloads portfolio data from

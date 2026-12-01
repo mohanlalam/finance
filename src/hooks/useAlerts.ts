@@ -258,17 +258,16 @@ export function useDismissibleAlerts(portfolios: Portfolio[]) {
 
       // If last cleanup was more than 30 days ago
       if (now - lastCleanup > thirtyDaysMs) {
-        // Guard: Do not run active ID cleanup if alerts haven't loaded yet
-        if (alertsRef.current.length === 0) {
+        // Guard: Wait until alerts have loaded before pruning
+        if (alerts.length === 0) {
           return;
         }
 
-        const activeIds = new Set(alertsRef.current.map((a) => a.id));
+        const activeIds = new Set(alerts.map((a) => a.id));
         setDismissedAlertsMap((prev) => {
           const cleanMap: Record<string, number> = {};
           let changed = false;
           for (const [id, timestamp] of Object.entries(prev)) {
-            // Keep only if it's currently active AND not older than 30 days
             if (activeIds.has(id) && now - timestamp < thirtyDaysMs) {
               cleanMap[id] = timestamp;
             } else {
@@ -283,28 +282,35 @@ export function useDismissibleAlerts(portfolios: Portfolio[]) {
         lastCleanupRef.current = now;
       }
     } catch { /* ignore */ }
-  }, []);
+  }, [alerts]);
+
+  const didMountDismissSyncRef = useRef(false);
+  useEffect(() => {
+    if (!didMountDismissSyncRef.current) {
+      didMountDismissSyncRef.current = true;
+      return;
+    }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('portfolio_dismissed_alerts', JSON.stringify(dismissedAlertsMap));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [dismissedAlertsMap]);
 
   const handleDismissAlert = useCallback((id: string) => {
-    setDismissedAlertsMap((prev) => {
-      const next = { ...prev, [id]: Date.now() };
-      try {
-        localStorage.setItem('portfolio_dismissed_alerts', JSON.stringify(next));
-      } catch { /* ignore */ }
-      return next;
-    });
+    setDismissedAlertsMap((prev) => ({ ...prev, [id]: Date.now() }));
   }, []);
 
   const handleDismissAll = useCallback(() => {
+    const now = Date.now();
+    const currentAlerts = alertsRef.current;
     setDismissedAlertsMap((prev) => {
       const next = { ...prev };
-      const now = Date.now();
-      alertsRef.current.forEach((a) => {
+      currentAlerts.forEach((a) => {
         next[a.id] = now;
       });
-      try {
-        localStorage.setItem('portfolio_dismissed_alerts', JSON.stringify(next));
-      } catch { /* ignore */ }
       return next;
     });
   }, []);

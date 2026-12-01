@@ -1,6 +1,6 @@
 # 🏛️ System Architecture — Family Portfolio Tracker
 
-**Document Version**: 3.4  
+**Document Version**: 3.6  
 **Architecture Pattern**: Clean Architecture & Domain-Driven Design (DDD) with Strict Dependency Inversion  
 **Runtime Environment**: Progressive Web App (Vite 8, React 18.3, TypeScript 5.6, Tailwind CSS 3.4, Supabase PostgreSQL & Edge Functions)  
 
@@ -89,17 +89,17 @@ The persistent data model is managed via Supabase PostgreSQL, structured to isol
 
 ```text
 ┌─────────────────┐
-│   portfolios    │ (id, name, label, owner_name, created_at)
+│   portfolios    │ (id, name, label, created_at)
 └────────┬────────┘
          │
-         ├───< holdings              (id, portfolio_id, ticker, stock_name, qty, avg_price, cached_ltp, cached_today_pct)
-         ├───< fixed_deposits        (id, portfolio_id, bank_name, principal_amount, interest_rate, maturity_date, fd_type)
-         ├───< rd_accounts           (id, portfolio_id, bank_name, monthly_deposit, interest_rate, start_date, maturity_date)
-         ├───< sip_accounts          (id, portfolio_id, fund_name, mf_scheme_code, monthly_sip, units, nav, invested_amount)
+         ├───< holdings              (id, portfolio_id, ticker, stock_name, qty, avg_price, cached_ltp, cached_today_pct, purchase_date)
+         ├───< fixed_deposits        (id, portfolio_id, bank_name, principal_amount, interest_rate, start_date, maturity_date, maturity_amount, fd_type)
+         ├───< rd_accounts           (id, portfolio_id, bank_name, monthly_deposit, interest_rate, start_date, maturity_date, maturity_amount, contributions)
+         ├───< sip_accounts          (id, portfolio_id, fund_name, mf_scheme_code, monthly_sip, expected_cagr, units, start_date, next_sip_date, fallback_valuation)
          ├───< gold_holdings         (id, portfolio_id, item_name, weight_grams, purity, purchase_price, current_valuation)
-         ├───< real_estate           (id, portfolio_id, property_name, property_type, purchase_price, current_valuation, location)
-         ├───< insurances            (id, portfolio_id, provider, policy_name, policy_type, sum_assured, premium_amount, renewal_date)
-         ├───< documents             (id, portfolio_id, asset_id, name, file_path, file_type, file_size, expiry_date)
+         ├───< real_estate           (id, portfolio_id, property_name, property_type, purchase_price, current_valuation, monthly_rent, location)
+         ├───< insurances            (id, portfolio_id, provider, policy_name, insurance_type, sum_assured, premium_amount, renewal_date)
+         ├───< documents             (id, portfolio_id, asset_type, asset_id, name, file_path, file_type, expiry_date)
          └───< net_worth_history     (id, snapshot_date, total_net_worth, equity_value, fd_value, rd_value, sip_value, gold_value, real_estate_value)
 ```
 
@@ -144,19 +144,20 @@ Market quote lookups are coordinated by [`marketDataService.ts`](src/infrastruct
 
 ## 5. Zero-Trust Security & Cryptographic Architecture
 
-### 5.1 Server-Side PIN Authentication (Fail-Closed)
-- Client authenticates with a 4-digit PIN hashed via SHA-256 (`crypto.subtle.digest`) transmitted over the `X-App-Pin` header.
-- Supabase Edge Functions (`holdings-crud`, `verify-pin`, `snapshot-net-worth`, `gemini-proxy`) validate this hash using constant-time byte comparison (`timingSafeEqual`) against the server environment secret `APP_PIN_HASH`.
-- **Fail-Closed Guarantee**: If `APP_PIN_HASH` is unset or unconfigured, the backend returns **HTTP 503 Service Unavailable** immediately.
+### 5.1 Server-Side PIN & Session Token Authentication (Fail-Closed)
+- Client authenticates with a 4-digit PIN hashed via SHA-256 (`crypto.subtle.digest`) transmitted over the `X-App-Pin` header to obtain an HMAC-SHA256 signed session token (`X-Session-Token`, 24-hour TTL with mandatory numeric `exp` claim validation).
+- Supabase Edge Functions (`holdings-crud`, `verify-pin`, `snapshot-net-worth`, `gemini-proxy`) validate either the signed `X-Session-Token` or `X-App-Pin` hash using constant-time byte comparison (`timingSafeEqual`) against `APP_PIN_HASH` (256-bit SHA-256 hex digest).
+- **Fail-Closed Guarantee**: If `APP_PIN_HASH` is unset, blank, or malformed (not a 64-char hex digest), the backend returns **HTTP 503 Service Unavailable** immediately.
+- **Strict Transport & CSP**: `index.html` enforces a strict Content-Security-Policy (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, scoped `https://*.supabase.co` frames/images). Production Edge Functions restrict CORS origins explicitly with `Vary: Origin`.
 - **Dependency Pinning**: All Supabase Edge Functions strictly pin the immutable release `npm:@supabase/supabase-js@2.49.1`, preventing upstream Deno ESM resolution drift during deployments.
 
 ### 5.2 Anti-Brute Force Rate Limiting
-- Composite sliding-window rate limiter keyed on `IP + Client Device Identifier`.
+- Persistent PostgreSQL dual-tier sliding-window rate limiter (`pin_rate_limits` table) keyed on both composite `IP + Client Device Identifier` and IP-only limits, shared across `verify-pin`, `holdings-crud`, and `gemini-proxy`.
 - Allows max 5 failed attempts per 5-minute rolling window before returning **HTTP 429 Too Many Requests**.
-- Prevents CGNAT lockout for family members sharing mobile telecom gateways (e.g. Jio/Airtel).
+- Prevents CGNAT lockout for family members sharing mobile telecom gateways (e.g. Jio/Airtel) while blocking distributed header rotation.
 
 ### 5.3 Zero-Trust Client-Side Document Encryption
-- Documents uploaded to the Document Vault are encrypted on the user's device prior to network transmission using native Web Crypto (`AES-GCM-256`).
+- Documents uploaded to the Document Vault are encrypted on the user's device prior to network transmission using native Web Crypto (`AES-GCM-256`) and **fail closed** if client-side key derivation is unavailable.
 - Keys are derived using `PBKDF2` with 100,000 rounds of SHA-256 based on the master passcode.
 - The storage bucket (`investment-documents`) is private (`public = false`) and only accessible via short-lived signed HMAC URLs (minimum 60s TTL, default 300s).
 
@@ -182,7 +183,7 @@ Market quote lookups are coordinated by [`marketDataService.ts`](src/infrastruct
 ### 6.3 IndexedDB Storage Quota & LRU Eviction Policy (`indexedDbCache.ts`)
 - **Storage Budget**: Max **50 MB** (`DEFAULT_MAX_STORAGE_BYTES`) or **100 entries** (`DEFAULT_MAX_CACHE_ENTRIES`).
 - **LRU Metadata Table**: Access timestamps and entry sizes are tracked under `_agy_cache_lru_meta_v1`.
-- **Protected Keys**: Critical queues (`portfolio_offline_outbox_v1`, `finance_portfolio_cache_v1`) are never evicted.
+- **Protected Keys**: Critical queues (`portfolio_offline_outbox_v1`, `family_portfolios_offline_cache`) are never evicted and LRU metadata updates are serialized cleanly.
 - **Telemetry & Self-Healing**: `getCacheStorageMetrics()` exposes live storage footprint diagnostics, and corrupted records are automatically purged (`idb.del`) to prevent JSON parsing boot loops.
 
 ### 6.4 Accessible Motion & Dynamic Ergonomics (`MobileBottomNav.tsx`)

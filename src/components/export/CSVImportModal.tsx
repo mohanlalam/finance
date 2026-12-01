@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Upload,
   X,
@@ -32,16 +32,44 @@ export const CSVImportModal: React.FC<CSVImportModalProps> = React.memo(({
   const [importDone, setImportDone] = useState(false);
   const [importError, setImportError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!importTarget && portfolioOptions.length > 0) {
+      setImportTarget(portfolioOptions[0].name);
+    }
+  }, [portfolioOptions, importTarget]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setImportRows([]);
+      setImportErrors([]);
+      setDetectedFormat('');
+      setImportDone(false);
+      setImportError('');
+      setImporting(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setImportError('CSV file size exceeds the 10MB limit.');
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = () => {
-      const text = reader.result as string;
+      const text = typeof reader.result === 'string' ? reader.result : '';
       const rows = parseCSV(text);
       const { parsed, errors, detectedFormat: detected } = csvToImportRows(rows);
       setImportRows(parsed);
@@ -50,24 +78,32 @@ export const CSVImportModal: React.FC<CSVImportModalProps> = React.memo(({
       setImportDone(false);
       setImportError('');
     };
+    reader.onerror = () => {
+      setImportError('Failed to read selected CSV file.');
+    };
     reader.readAsText(file);
   }
 
   async function handleImport() {
-    if (importRows.length === 0) return;
+    if (importRows.length === 0 || importing) return;
+    const target = importTarget || portfolioOptions[0]?.name || '';
+    if (!target) {
+      setImportError('Select a target portfolio first.');
+      return;
+    }
     setImporting(true);
     setImportError('');
     try {
-      await onImportCSV(importRows, importTarget);
+      await onImportCSV(importRows, target);
       setImportDone(true);
-      setTimeout(() => {
+      closeTimerRef.current = setTimeout(() => {
         onClose();
         setImportDone(false);
         setImportRows([]);
+        setImporting(false);
       }, 1500);
     } catch (err) {
       setImportError(err instanceof Error ? err.message : 'Import failed');
-    } finally {
       setImporting(false);
     }
   }
@@ -169,7 +205,7 @@ export const CSVImportModal: React.FC<CSVImportModalProps> = React.memo(({
         )}
 
         {importError && (
-          <div className="flex items-center gap-2 text-xs text-[var(--negative)] bg-[var(--negative-soft)] border border-[var(--negative)]/30 rounded-[var(--radius-small)] px-3 py-2">
+          <div role="alert" className="flex items-center gap-2 text-xs text-[var(--negative)] bg-[var(--negative-soft)] border border-[var(--negative)]/30 rounded-[var(--radius-small)] px-3 py-2">
             <AlertCircle size={14} /> {importError}
           </div>
         )}

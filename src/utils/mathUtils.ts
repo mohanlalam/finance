@@ -30,7 +30,7 @@ export function compoundValue(
  * Rounds a floating point number to a given precision avoiding binary float errors.
  */
 export function roundToDecimals(val: number, decimals: number = 2): number {
-  if (isNaN(val)) return 0;
+  if (!Number.isFinite(val)) return 0;
   const factor = Math.pow(10, decimals);
   const eps = Math.abs(val) * Number.EPSILON;
   return Math.round((val + (val >= 0 ? eps : -eps)) * factor) / factor;

@@ -22,7 +22,7 @@ import {
 import { triggerHaptic } from '../utils/haptics';
 import { lockScroll, unlockScroll } from '../utils/scrollLock';
 
-type AssetTab = 'home' | 'stocks' | 'fd' | 'rd' | 'sip' | 'gold' | 'real_estate' | 'insurance' | 'documents' | 'widgets' | 'tax';
+type AssetTab = 'home' | 'stocks' | 'fd' | 'rd' | 'sip' | 'gold' | 'real_estate' | 'insurance' | 'documents' | 'tax';
 
 interface MobileBottomNavProps {
   activeAsset: AssetTab;

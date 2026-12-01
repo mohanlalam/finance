@@ -5,8 +5,10 @@ import {
   getCorsHeaders as getSharedCorsHeaders,
   timingSafeEqual,
   verifySessionToken,
-  getRateLimitKey,
-  recordFailedAttempt,
+  getRateLimitKeys,
+  checkDualRateLimit,
+  recordFailedAttempts,
+  clearRateLimits,
 } from "../_shared/auth.ts";
 
 const supabase = createClient(
@@ -18,61 +20,13 @@ function getCorsHeaders(req: Request) {
   return getSharedCorsHeaders(req, ["X-Gemini-Key"]);
 }
 
-// Persistent rate limiting store backed by pin_rate_limits table (max 20 requests per 60s window per IP/device)
-const MAX_REQUESTS = 20;
-const WINDOW_MS = 60 * 1000;
-
-async function checkRateLimit(key: string): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  try {
-    const now = Date.now();
-    const { data, error } = await supabase
-      .from("pin_rate_limits")
-      .select("attempt_count, window_start")
-      .eq("rate_key", key)
-      .maybeSingle();
-
-    if (error) {
-      console.error("[RateLimit] Database error in gemini-proxy rate limit, failing closed:", error);
-      return { allowed: false, retryAfterSeconds: 60 };
-    }
-
-    if (!data) {
-      await supabase.from("pin_rate_limits").upsert({
-        rate_key: key,
-        attempt_count: 1,
-        window_start: new Date(now).toISOString(),
-      });
-      return { allowed: true, retryAfterSeconds: 0 };
-    }
-
-    const windowStart = new Date(data.window_start).getTime();
-    if (now - windowStart > WINDOW_MS) {
-      await supabase.from("pin_rate_limits").upsert({
-        rate_key: key,
-        attempt_count: 1,
-        window_start: new Date(now).toISOString(),
-      });
-      return { allowed: true, retryAfterSeconds: 0 };
-    }
-
-    if (data.attempt_count >= MAX_REQUESTS) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((windowStart + WINDOW_MS - now) / 1000));
-      return { allowed: false, retryAfterSeconds };
-    }
-
-    await supabase
-      .from("pin_rate_limits")
-      .update({
-        attempt_count: data.attempt_count + 1,
-      })
-      .eq("rate_key", key);
-
-    return { allowed: true, retryAfterSeconds: 0 };
-  } catch (err) {
-    console.error("Persistent rate limit check failed in gemini-proxy, failing closed:", err);
-    return { allowed: false, retryAfterSeconds: 60 };
-  }
-}
+// Gemini proxy shares unified dual-tier IP+device rate limiting from _shared/auth.ts
+const ALLOWED_GEMINI_MODELS = new Set([
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-lite",
+  "gemini-1.5-flash",
+  "gemini-1.5-pro",
+]);
 
 Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
@@ -89,9 +43,9 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Rate limiting check
-  const rateLimitKey = getRateLimitKey(req);
-  const { allowed, retryAfterSeconds } = await checkRateLimit(rateLimitKey);
+  // Rate limiting check (read-only until PIN verified; failed auth increments attempts)
+  const rateKeys = getRateLimitKeys(req);
+  const { allowed, retryAfterSeconds } = await checkDualRateLimit(supabase, rateKeys, 20, 60, 60_000);
   if (!allowed) {
     return new Response(
       JSON.stringify({
@@ -149,12 +103,14 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!isValidPin) {
-    await recordFailedAttempt(supabase, rateLimitKey);
+    await recordFailedAttempts(supabase, rateKeys, 60_000);
     return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
       status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
+
+  await clearRateLimits(supabase, rateKeys);
 
   try {
     const body = await req.json().catch(() => ({}));
@@ -190,8 +146,11 @@ Deno.serve(async (req: Request) => {
 
     // Action: generate
     if (action === "generate" && payload) {
+      const requestedModel = typeof model === "string" && ALLOWED_GEMINI_MODELS.has(model.trim())
+        ? model.trim()
+        : "gemini-2.0-flash";
       const candidateModels = [
-        model || "gemini-2.0-flash",
+        requestedModel,
         "gemini-2.0-flash",
         "gemini-1.5-flash",
         "gemini-2.0-flash-lite",

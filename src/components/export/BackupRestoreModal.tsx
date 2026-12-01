@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   CheckCircle,
@@ -38,7 +38,22 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = React.memo(
 
   const { addAsset, addPortfolio } = usePortfolioActions();
 
-  if (!isOpen || !validationReport) return null;
+  useEffect(() => {
+    if (!isOpen) {
+      setRestoreReport(null);
+      setRestorePin('');
+      setRestorePinError('');
+      setIsRestoring(false);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    setRestoreReport(null);
+    setRestorePin('');
+    setRestorePinError('');
+  }, [backupJSONText]);
+
+  if (!validationReport) return null;
 
   async function handleExecuteRestore() {
     if (!backupJSONText || !validationReport?.isValid) return;

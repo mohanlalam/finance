@@ -7,6 +7,7 @@ export type LateSettleListener = (result: unknown) => void;
 
 export class PortfolioSyncService {
   private isMutating = false;
+  private activeToken = 0;
   private mutationQueue: Promise<unknown> = Promise.resolve();
   private listeners: Set<(isMutating: boolean) => void> = new Set();
   private lateSettleListeners: Set<LateSettleListener> = new Set();
@@ -48,6 +49,7 @@ export class PortfolioSyncService {
 
   /** Reset any stuck mutation queue — call this if a previous mutation timed out. */
   reset(): void {
+    this.activeToken++;
     this.mutationQueue = Promise.resolve();
     this.isMutating = false;
     this.notify();
@@ -56,6 +58,7 @@ export class PortfolioSyncService {
   async runMutation<T>(fn: () => Promise<T>, timeoutMs = 20000): Promise<T> {
     const nextPromise = new Promise<T>((resolve, reject) => {
       const execute = async () => {
+        const myToken = ++this.activeToken;
         this.isMutating = true;
         this.notify();
 
@@ -64,10 +67,12 @@ export class PortfolioSyncService {
         const timer = setTimeout(() => {
           timedOut = true;
           reject(new Error('Mutation timed out. Please try again.'));
-          this.isMutating = false;
-          this.notify();
-          // Reset queue so future mutations are not blocked
-          this.mutationQueue = Promise.resolve();
+          if (this.activeToken === myToken) {
+            this.isMutating = false;
+            this.notify();
+            // Reset queue so future mutations are not blocked
+            this.mutationQueue = Promise.resolve();
+          }
         }, timeoutMs);
 
         try {
@@ -88,8 +93,10 @@ export class PortfolioSyncService {
           }
           reject(err);
         } finally {
-          this.isMutating = false;
-          this.notify();
+          if (this.activeToken === myToken) {
+            this.isMutating = false;
+            this.notify();
+          }
         }
       };
 

@@ -102,6 +102,12 @@ export default React.memo(function AddHoldingModal({ onClose, onAdd, portfolioOp
       setError('Average Price must be a positive number up to ₹10,00,00,000.');
       return;
     }
+    const parsedInvested = form.amountInvested.trim() !== '' ? parseFloat(form.amountInvested) : qty * avgPrice;
+    if (isNaN(parsedInvested) || parsedInvested < 0) {
+      setError('Total invested amount must be a valid non-negative number.');
+      return;
+    }
+
     setSaving(true);
     try {
       await onAdd({
@@ -111,7 +117,7 @@ export default React.memo(function AddHoldingModal({ onClose, onAdd, portfolioOp
         yahooSymbol: (form.yahooSymbol || form.ticker.trim().toUpperCase() + '.NS').trim(),
         qty,
         avgPrice,
-        amountInvested: form.amountInvested ? parseFloat(form.amountInvested) : qty * avgPrice,
+        amountInvested: parsedInvested,
       });
       onClose();
     } catch (err: unknown) {
@@ -262,7 +268,7 @@ export default React.memo(function AddHoldingModal({ onClose, onAdd, portfolioOp
         </div>
 
         {error && (
-          <p className="text-xs text-[var(--negative)] bg-[var(--negative-soft)] border border-[var(--negative)]/30 rounded-[var(--radius-medium)] px-3 py-2">{error}</p>
+          <p role="alert" className="text-xs text-[var(--negative)] bg-[var(--negative-soft)] border border-[var(--negative)]/30 rounded-[var(--radius-medium)] px-3 py-2">{error}</p>
         )}
 
         <div className="flex items-center gap-3 pt-2">
@@ -270,6 +276,7 @@ export default React.memo(function AddHoldingModal({ onClose, onAdd, portfolioOp
             type="button"
             variant="secondary"
             onClick={onClose}
+            disabled={saving}
             className="flex-1"
           >
             Cancel

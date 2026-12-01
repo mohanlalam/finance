@@ -82,22 +82,22 @@ export function isCompoundWealthQuery(query: string): boolean {
 function extractExplicitAmount(query: string): number | null {
   const q = query.replace(/,/g, '');
 
-  // Match ₹50000 or Rs. 50000
-  const inrMatch = q.match(/(?:₹|rs\.?)\s*(\d+(?:\.\d+)?)/i);
-  if (inrMatch) {
-    return parseFloat(inrMatch[1]);
-  }
-
-  // Match 50k / 50K
-  const kMatch = q.match(/(\d+(?:\.\d+)?)\s*k\b/i);
+  // Match 50k / 50K / ₹50k first so currency prefix doesn't drop the multiplier
+  const kMatch = q.match(/(?:₹|rs\.?)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
   if (kMatch) {
     return parseFloat(kMatch[1]) * 1000;
   }
 
-  // Match 1.5L / 1.5 Lakh / 1.5 lac
-  const lakhMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac|l)\b/i);
+  // Match 1.5L / 1.5 Lakh / 1.5 lac / ₹1.5L
+  const lakhMatch = q.match(/(?:₹|rs\.?)?\s*(\d+(?:\.\d+)?)\s*(?:lakh|lac|l)\b/i);
   if (lakhMatch) {
     return parseFloat(lakhMatch[1]) * 100000;
+  }
+
+  // Match ₹50000 or Rs. 50000
+  const inrMatch = q.match(/(?:₹|rs\.?)\s*(\d+(?:\.\d+)?)/i);
+  if (inrMatch) {
+    return parseFloat(inrMatch[1]);
   }
 
   // Generic 4+ digit number
@@ -110,21 +110,25 @@ function extractExplicitAmount(query: string): number | null {
 }
 
 /**
- * Extracts mentioned family member names from query.
+ * Extracts mentioned family member names from query in order of appearance.
  */
 function extractMemberNames(query: string, portfolios: Portfolio[]): string[] {
   const q = query.toLowerCase();
-  const matched: string[] = [];
+  const hits: { name: string; pos: number }[] = [];
 
   for (const p of portfolios) {
     const pName = p.name.toLowerCase();
     const pLabel = p.label.toLowerCase();
-    if (q.includes(pName) || q.includes(pLabel)) {
-      matched.push(p.name);
+    const posName = pName ? q.indexOf(pName) : -1;
+    const posLabel = pLabel ? q.indexOf(pLabel) : -1;
+    const candidates = [posName, posLabel].filter((pos) => pos >= 0);
+    if (candidates.length > 0) {
+      hits.push({ name: p.name, pos: Math.min(...candidates) });
     }
   }
 
-  return Array.from(new Set(matched));
+  hits.sort((a, b) => a.pos - b.pos);
+  return Array.from(new Set(hits.map((h) => h.name)));
 }
 
 /**
@@ -141,16 +145,8 @@ function parseCompoundQuery(query: string, portfolios: Portfolio[]): ParsedClaus
     sourceMember = members[0];
     targetMember = members[0];
   } else if (members.length >= 2) {
-    // E.g., "sell Sai Laxmi's ... fund Padmavathi's"
-    const idx0 = q.indexOf(members[0].toLowerCase());
-    const idx1 = q.indexOf(members[1].toLowerCase());
-    if (idx0 < idx1) {
-      sourceMember = members[0];
-      targetMember = members[1];
-    } else {
-      sourceMember = members[1];
-      targetMember = members[0];
-    }
+    sourceMember = members[0];
+    targetMember = members[1];
   }
 
   return {

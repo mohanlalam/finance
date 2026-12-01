@@ -57,8 +57,16 @@ export const RealEstateFormModal = React.memo(function RealEstateFormModal({
     : [];
 
   const createdAssetIdRef = useRef<string | null>(null);
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
+    if (!isOpen) {
+      hasInitializedRef.current = false;
+      return;
+    }
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+
     createdAssetIdRef.current = null;
     const initialPortfolio = portfolioName === 'all' ? (portfolioOptions[0]?.name || 'rammohan') : portfolioName;
     if (editingProperty) {
@@ -84,7 +92,8 @@ export const RealEstateFormModal = React.memo(function RealEstateFormModal({
     }
     setPendingFiles([]);
     setError(null);
-  }, [editingProperty, portfolioName, portfolioOptions, isOpen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingProperty, portfolioName, isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,7 +155,7 @@ export const RealEstateFormModal = React.memo(function RealEstateFormModal({
         }
       }
 
-      // Upload and link all supporting documents
+      // Upload and link all supporting documents (remove succeeded items on progress)
       if (pendingFiles.length > 0) {
         for (const doc of pendingFiles) {
           const storagePath = generateDocumentStoragePath(targetPortfolio, 'real_estate', doc.file.name);
@@ -160,6 +169,7 @@ export const RealEstateFormModal = React.memo(function RealEstateFormModal({
             linkedAssetId: assetId || null,
             expiryDate: doc.expiryDate || null,
           });
+          setPendingFiles((prev) => prev.filter((p) => p !== doc));
         }
       }
 
@@ -336,7 +346,8 @@ export const RealEstateFormModal = React.memo(function RealEstateFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer"
+            disabled={loading}
+            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -353,11 +364,12 @@ export const RealEstateFormModal = React.memo(function RealEstateFormModal({
           <div className="pt-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
+              disabled={loading}
               onClick={() => {
                 onClose();
                 onDelete(editingProperty);
               }}
-              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press"
+              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press disabled:opacity-50"
             >
               <Trash2 size={16} />
               Delete Property

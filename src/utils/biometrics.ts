@@ -59,8 +59,8 @@ async function encryptBiometricPayload(pinHash: string, credId: string): Promise
       enc.encode(pinHash)
     );
     return `${bufferToBase64(salt.buffer)}:${bufferToBase64(iv.buffer)}:${bufferToBase64(encrypted)}`;
-  } catch {
-    return pinHash;
+  } catch (err) {
+    throw new Error(`Biometric encryption failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -139,7 +139,7 @@ export async function validateBiometricCredential(): Promise<boolean> {
     if (!credentialIdStr) return false;
 
     // Use conditional mediation if available to verify without prompting
-    if (typeof PublicKeyCredential.isConditionalMediationAvailable === 'function') {
+    if (typeof PublicKeyCredential !== 'undefined' && typeof PublicKeyCredential.isConditionalMediationAvailable === 'function') {
       const supported = await PublicKeyCredential.isConditionalMediationAvailable();
       if (!supported) return true; // Can't verify without prompting — assume enrolled
     }
@@ -295,7 +295,8 @@ export async function updateBiometricPinHash(newPinHash: string): Promise<void> 
         const encrypted = await encryptBiometricPayload(newPinHash, credId);
         localStorage.setItem(BIOMETRIC_PIN_HASH_KEY, encrypted);
       } else {
-        localStorage.setItem(BIOMETRIC_PIN_HASH_KEY, newPinHash);
+        // Missing credential ID — disable biometrics rather than writing plaintext credential
+        disableBiometrics();
       }
     }
   } catch {

@@ -16,10 +16,8 @@ import {
 } from '../../../types/portfolio';
 import { NetWorthSnapshot } from '../../../domains/portfolio/calculations/netWorth';
 import { invokeFunction, AppApiError } from '../../../utils/apiClient';
-import { getFDInvestedAmount, getFDEffectiveValue } from '../../../domains/assets/fd/calculations/fdCompounding';
-import { getRDInvestedAmount, getRDEffectiveValue } from '../../../domains/assets/rd/calculations/rdCompounding';
-import { getSIPInvestedAmount, getSIPEffectiveValue } from '../../../domains/assets/sip/calculations/sipValuation';
-import { calculateGoldValuation } from '../../../domains/assets/gold/calculations/goldValuation';
+import { parseLocalDate } from '../../../utils/dateUtils';
+import { portfolioCalculationService } from '../../../domains/portfolio/services/portfolioCalculationService';
 import { RepositoryError, ValidationError } from '../../../shared/errors/AppError';
 import { sortPortfolios } from '../../../domains/portfolio/calculations/portfolioOrdering';
 
@@ -105,12 +103,15 @@ function validateMutationInput(assetType: string, id?: string, payload?: Record<
 }
 
 function dbToHolding(h: DBHolding): Holding {
-  const ltp = h.cached_ltp !== undefined && h.cached_ltp !== null ? Number(h.cached_ltp) : h.avg_price;
+  const qty = Number(h.qty) || 0;
+  const avgPrice = Number(h.avg_price) || 0;
+  const amountInvested = Number(h.amount_invested) || 0;
+  const ltp = h.cached_ltp !== undefined && h.cached_ltp !== null ? (Number(h.cached_ltp) || avgPrice) : avgPrice;
   const todayPnLPercent =
-    h.cached_today_pct !== undefined && h.cached_today_pct !== null ? Number(h.cached_today_pct) : 0;
-  const currentValue = h.qty * ltp;
-  const unrealizedPnL = currentValue - h.amount_invested;
-  const pnlPercent = h.amount_invested > 0 ? (unrealizedPnL / h.amount_invested) * 100 : 0;
+    h.cached_today_pct !== undefined && h.cached_today_pct !== null ? (Number(h.cached_today_pct) || 0) : 0;
+  const currentValue = qty * ltp;
+  const unrealizedPnL = currentValue - amountInvested;
+  const pnlPercent = amountInvested > 0 ? (unrealizedPnL / amountInvested) * 100 : 0;
 
   return {
     id: h.id || h.ticker || String(h.sno),
@@ -118,12 +119,12 @@ function dbToHolding(h: DBHolding): Holding {
     stockName: h.stock_name,
     ticker: h.ticker,
     yahooSymbol: h.yahoo_symbol,
-    qty: h.qty,
-    avgPrice: h.avg_price,
+    qty,
+    avgPrice,
     weekLow52: h.week_low_52,
     weekHigh52: h.week_high_52,
     ltp,
-    amountInvested: h.amount_invested,
+    amountInvested,
     unrealizedPnL,
     pnlPercent,
     todayPnLPercent,
@@ -133,80 +134,12 @@ function dbToHolding(h: DBHolding): Holding {
   };
 }
 
-function recalcPortfolioTotals(
-  holdings: Holding[],
-  fds: FixedDeposit[],
-  rdAccounts: RDAccount[],
-  sipAccounts: SIPAccount[],
-  gold: GoldHolding[],
-  realEstate: RealEstate[]
-) {
-  let stockInvested = 0;
-  let stockCurrent = 0;
-  for (let i = 0; i < holdings.length; i++) {
-    const h = holdings[i];
-    stockInvested += h.amountInvested;
-    stockCurrent += h.currentValue;
-  }
-
-  let fdInvested = 0;
-  let fdCurrent = 0;
-  for (let i = 0; i < fds.length; i++) {
-    const f = fds[i];
-    fdInvested += getFDInvestedAmount(f);
-    fdCurrent += getFDEffectiveValue(f);
-  }
-
-  let rdInvested = 0;
-  let rdCurrent = 0;
-  for (let i = 0; i < rdAccounts.length; i++) {
-    const r = rdAccounts[i];
-    rdInvested += getRDInvestedAmount(r);
-    rdCurrent += getRDEffectiveValue(r);
-  }
-
-  let sipInvested = 0;
-  let sipCurrent = 0;
-  for (let i = 0; i < sipAccounts.length; i++) {
-    const s = sipAccounts[i];
-    sipInvested += getSIPInvestedAmount(s);
-    sipCurrent += getSIPEffectiveValue(s);
-  }
-
-  let goldCurrent = 0;
-  for (let i = 0; i < gold.length; i++) {
-    const g = gold[i];
-    goldCurrent += Number(g.current_valuation) || 0;
-  }
-
-  let reCurrent = 0;
-  for (let i = 0; i < realEstate.length; i++) {
-    const r = realEstate[i];
-    reCurrent += Number(r.current_valuation) || 0;
-  }
-
-  // Financial Net Worth calculates purely from financial & deposit holdings:
-  // Stocks + Fixed Deposits + Recurring Deposits + SIP / Mutual Funds.
-  // Gold & Real Estate are tracked separately on their dedicated asset pages.
-  const totalInvested =
-    stockInvested + fdInvested + rdInvested + sipInvested;
-  const totalCurrentValue =
-    stockCurrent + fdCurrent + rdCurrent + sipCurrent;
-  const totalPnL = totalCurrentValue - totalInvested;
-  const totalPnLPercent = totalInvested > 0 ? (totalPnL / totalInvested) * 100 : 0;
-
-  return {
-    totalInvested,
-    totalCurrentValue,
-    totalPnL,
-    totalPnLPercent,
-    stocksValue: stockCurrent,
-    fdValue: fdCurrent,
-    rdValue: rdCurrent,
-    sipValue: sipCurrent,
-    goldValue: goldCurrent,
-    realEstateValue: reCurrent,
-  };
+function parseDateTimestamp(dateStr?: string | null): number | undefined {
+  if (!dateStr) return undefined;
+  const localTs = parseLocalDate(dateStr);
+  if (!isNaN(localTs)) return localTs;
+  const fallbackTs = new Date(dateStr).getTime();
+  return isNaN(fallbackTs) ? undefined : fallbackTs;
 }
 
 function buildPortfolio(
@@ -220,51 +153,22 @@ function buildPortfolio(
   insurances: Insurance[],
   docs: DocumentMetadata[]
 ): Portfolio {
-  const fdsWithTs = fds.map((f) => {
-    const ts = f.maturityDateTs ?? (f.maturity_date ? new Date(f.maturity_date).getTime() : NaN);
-    return {
-      ...f,
-      maturityDateTs: isNaN(ts) ? undefined : ts,
-    };
-  });
+  const fdsWithTs = fds.map((f) => ({
+    ...f,
+    maturityDateTs: f.maturityDateTs ?? parseDateTimestamp(f.maturity_date),
+  }));
 
-  const insurancesWithTs = insurances.map((i) => {
-    const ts = i.renewalDateTs ?? (i.renewal_date ? new Date(i.renewal_date).getTime() : NaN);
-    return {
-      ...i,
-      renewalDateTs: isNaN(ts) ? undefined : ts,
-    };
-  });
+  const insurancesWithTs = insurances.map((i) => ({
+    ...i,
+    renewalDateTs: i.renewalDateTs ?? parseDateTimestamp(i.renewal_date),
+  }));
 
-  const docsWithTs = docs.map((d) => {
-    const ts = d.expiryDateTs ?? (d.expiry_date ? new Date(d.expiry_date).getTime() : NaN);
-    return {
-      ...d,
-      expiryDateTs: isNaN(ts) ? undefined : ts,
-    };
-  });
+  const docsWithTs = docs.map((d) => ({
+    ...d,
+    expiryDateTs: d.expiryDateTs ?? parseDateTimestamp(d.expiry_date),
+  }));
 
-  const healedGold = gold.map((g) => {
-    const w = Number(g.weight_grams) || 0;
-    const curVal = Number(g.current_valuation) || 0;
-    const isCorrupt = w > 0 && curVal > 0 && curVal / w < 2000;
-    if (w > 0 && (curVal === 0 || isCorrupt)) {
-      const liveVal = calculateGoldValuation(w, g.purity);
-      return { ...g, current_valuation: liveVal, currentValuation: liveVal };
-    }
-    return g;
-  });
-
-  const totals = recalcPortfolioTotals(
-    holdings,
-    fdsWithTs,
-    rdAccounts,
-    sipAccounts,
-    healedGold,
-    realEstate
-  );
-
-  return {
+  return portfolioCalculationService.recalculateSinglePortfolio({
     id: dbP.id,
     name: dbP.name,
     label: dbP.label,
@@ -273,12 +177,22 @@ function buildPortfolio(
     fixedDeposits: fdsWithTs,
     rdAccounts,
     sipAccounts,
-    goldHoldings: healedGold,
+    goldHoldings: gold,
     realEstate,
     insurances: insurancesWithTs,
     documents: docsWithTs,
-    ...totals,
-  };
+    totalInvested: 0,
+    totalCurrentValue: 0,
+    totalPnL: 0,
+    totalPnLPercent: 0,
+    todayPnL: 0,
+    stocksValue: 0,
+    fdValue: 0,
+    rdValue: 0,
+    sipValue: 0,
+    goldValue: 0,
+    realEstateValue: 0,
+  });
 }
 
 export class SupabasePortfolioRepository implements IPortfolioRepository {

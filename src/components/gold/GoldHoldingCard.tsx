@@ -4,6 +4,7 @@ import { formatINR, formatPercent, pnlColor } from '../../utils/formatters';
 import { useDocumentStorage } from '../../hooks/useDocumentStorage';
 import { useToastActions } from '../../contexts/ToastContext';
 import { deriveGoldRates, calculateGoldValuation, getPurityMultiplier } from '../../utils/goldPricing';
+import { usePrivacy } from '../../contexts/PrivacyContext';
 import { Edit2, Trash2, Scale, Coins, FileText, StickyNote, Paperclip } from '../icons/AppIcons';
 
 interface GoldHoldingCardProps {
@@ -21,6 +22,7 @@ export const GoldHoldingCard = React.memo(function GoldHoldingCard({
 }: GoldHoldingCardProps) {
   const { openDocument: openSecureDocument } = useDocumentStorage();
   const { addToast } = useToastActions();
+  const { isBalancesHidden } = usePrivacy();
   const [showNotes, setShowNotes] = useState(false);
   const [openingDocId, setOpeningDocId] = useState<string | null>(null);
 
@@ -118,9 +120,11 @@ export const GoldHoldingCard = React.memo(function GoldHoldingCard({
             <span className="text-[9px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider block sm:hidden">
               Current Value
             </span>
-            <p className="text-sm font-bold text-[var(--text-primary)] tnum">{formatINR(currentValuation)}</p>
+            <p className="text-sm font-bold text-[var(--text-primary)] tnum">
+              {isBalancesHidden ? '••••••' : formatINR(currentValuation)}
+            </p>
             <p className={`text-xs font-semibold tnum ${pnlColor(pnl)}`}>
-              {pnl >= 0 ? '+' : ''}{formatINR(pnl)} ({formatPercent(pnlPct)})
+              {isBalancesHidden ? `•••• (${formatPercent(pnlPct)})` : `${pnl >= 0 ? '+' : ''}${formatINR(pnl)} (${formatPercent(pnlPct)})`}
             </p>
           </div>
 

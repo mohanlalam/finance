@@ -8,6 +8,7 @@ import { sortPortfolios } from '../../domains/portfolio/calculations/portfolioOr
 import { calcHoldingTodayPnL } from '../../domains/portfolio/calculations/portfolioTotals';
 import { getFamilyMemberConfig } from '../../utils/familyMemberConfig';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { usePrivacy } from '../../contexts/PrivacyContext';
 import MobileAssetRegistry from '../ui/MobileAssetRegistry';
 import AppBadge from '../ui/AppBadge';
 
@@ -34,6 +35,8 @@ export default function StocksView({
   onDeleteStock,
   onUpdateStock,
 }: StocksViewProps) {
+  const { isBalancesHidden } = usePrivacy();
+  const mask = (val: string) => (isBalancesHidden ? '••••••' : val);
   const [selectedMember, setSelectedMember] = useState<string>(portfolioName || 'all');
   const [collapsedMembers, setCollapsedMembers] = useState<Record<string, boolean>>(() => {
     return {
@@ -162,7 +165,7 @@ export default function StocksView({
       <MobileAssetRegistry
         title={selectedMember === 'all' ? 'Stocks & ETFs' : `${activeMember?.label || ''} Stocks`}
         question="What are my holdings worth today?"
-        heroValue={formatINR(currentVal)}
+        heroValue={mask(formatINR(currentVal))}
         heroSubtitle={selectedMember === 'all' ? 'Aggregated across family portfolios' : `${currentHoldings.length} stocks recorded`}
         icon={<TrendingUp size={16} />}
         primaryBadge={
@@ -171,10 +174,10 @@ export default function StocksView({
           </AppBadge>
         }
         secondaryMetrics={[
-          { label: 'Invested', value: formatINR(currentInvested) },
+          { label: 'Invested', value: mask(formatINR(currentInvested)) },
           {
             label: 'Total Return',
-            value: `${currentPnL >= 0 ? '+' : ''}${formatINR(currentPnL)}`,
+            value: isBalancesHidden ? '••••' : `${currentPnL >= 0 ? '+' : ''}${formatINR(currentPnL)}`,
             subValue: `(${formatPercent(currentPnLPct)})`,
             isPositive: currentPnL >= 0,
           },
@@ -256,6 +259,7 @@ export default function StocksView({
               {familyStocksSummary.totalCount} stocks • Click column to sort
             </span>
             <button
+              type="button"
               onClick={onAddHoldingClick}
               className="flex items-center gap-1.5 bg-[var(--accent-blue)] hover:brightness-110 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-sm ios-press cursor-pointer"
             >
@@ -270,28 +274,32 @@ export default function StocksView({
           <div className="p-1.5 sm:p-2 rounded-[var(--radius-small)] bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)]">
             <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider block truncate">Principal Invested</span>
             <span className="text-xs sm:text-sm font-bold text-[var(--text-secondary)] tnum mt-0.5 block truncate">
-              {formatINR(familyStocksSummary.totalInvested)}
+              {mask(formatINR(familyStocksSummary.totalInvested))}
             </span>
           </div>
 
           <div className="p-1.5 sm:p-2 rounded-[var(--radius-small)] bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)]">
             <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider block truncate">Current Valuation</span>
             <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)] tnum mt-0.5 block truncate">
-              {formatINR(familyStocksSummary.totalCurrent)}
+              {mask(formatINR(familyStocksSummary.totalCurrent))}
             </span>
           </div>
 
           <div className="p-1.5 sm:p-2 rounded-[var(--radius-small)] bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)]">
             <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider block truncate">Overall Return</span>
             <span className={`text-xs sm:text-sm font-bold tnum mt-0.5 block truncate ${pnlColor(familyStocksSummary.totalPnL)}`}>
-              {familyStocksSummary.totalPnL >= 0 ? '+' : ''}{formatINR(familyStocksSummary.totalPnL)} ({formatPercent(familyStocksSummary.totalPnLPct)})
+              {isBalancesHidden
+                ? `•••• (${formatPercent(familyStocksSummary.totalPnLPct)})`
+                : `${familyStocksSummary.totalPnL >= 0 ? '+' : ''}${formatINR(familyStocksSummary.totalPnL)} (${formatPercent(familyStocksSummary.totalPnLPct)})`}
             </span>
           </div>
 
           <div className="p-1.5 sm:p-2 rounded-[var(--radius-small)] bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)]">
             <span className="text-[10px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider block truncate">Today&apos;s Change</span>
             <span className={`text-xs sm:text-sm font-bold tnum mt-0.5 block truncate ${pnlColor(familyStocksSummary.totalTodayPnL)}`}>
-              {familyStocksSummary.totalTodayPnL >= 0 ? '+' : ''}{formatINR(familyStocksSummary.totalTodayPnL)} ({formatPercent(familyStocksSummary.totalTodayPnLPct)})
+              {isBalancesHidden
+                ? `•••• (${formatPercent(familyStocksSummary.totalTodayPnLPct)})`
+                : `${familyStocksSummary.totalTodayPnL >= 0 ? '+' : ''}${formatINR(familyStocksSummary.totalTodayPnL)} (${formatPercent(familyStocksSummary.totalTodayPnLPct)})`}
             </span>
           </div>
         </div>
@@ -360,10 +368,10 @@ export default function StocksView({
                       ) : (
                         <>
                           <p className="text-xs font-bold text-[var(--text-primary)] tnum truncate">
-                            {formatINR(m.current)}
+                            {mask(formatINR(m.current))}
                           </p>
                           <p className={`text-[10px] font-semibold tnum truncate ${pnlColor(m.pnl)}`}>
-                            {m.pnl >= 0 ? '+' : ''}{formatINR(m.pnl)}
+                            {isBalancesHidden ? '••••' : `${m.pnl >= 0 ? '+' : ''}${formatINR(m.pnl)}`}
                           </p>
                         </>
                       )}
@@ -384,6 +392,7 @@ export default function StocksView({
           description="Add stocks or ETFs to start tracking live prices and P&L."
           actionButton={
             <button
+              type="button"
               onClick={onAddHoldingClick}
               className="inline-flex items-center gap-1.5 bg-[var(--accent-blue)] hover:brightness-110 text-white text-xs font-semibold px-3 py-1.5 rounded-[var(--radius-small)] transition-colors shadow-sm ios-press cursor-pointer"
             >
@@ -469,10 +478,12 @@ export default function StocksView({
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <span className="font-bold text-[var(--text-primary)] tnum">
-                      {formatINR(m.current)}
+                      {mask(formatINR(m.current))}
                     </span>
                     <span className={`text-[11px] font-semibold tnum ${pnlColor(m.pnl)}`}>
-                      {m.pnl >= 0 ? '+' : ''}{formatINR(m.pnl)} ({formatPercent(m.pnlPct)})
+                      {isBalancesHidden
+                        ? `•••• (${formatPercent(m.pnlPct)})`
+                        : `${m.pnl >= 0 ? '+' : ''}${formatINR(m.pnl)} (${formatPercent(m.pnlPct)})`}
                     </span>
                   </div>
                 </button>

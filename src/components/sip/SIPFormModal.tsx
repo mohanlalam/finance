@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { SIPAccount, SIPPayload } from '../../types/portfolio';
 import SIPFormFields from './SIPFormFields';
 import { useMutualFundLookup } from '../../hooks/useMutualFundLookup';
@@ -31,7 +31,8 @@ export function SIPFormModal({
   onUpdate,
   onDelete,
 }: SIPFormModalProps) {
-  const [formPortfolio, setFormPortfolio] = useState(() => portfolioName);
+  const resolvePortfolio = () => (portfolioName === 'all' ? (portfolioOptions[0]?.name || 'rammohan') : portfolioName);
+  const [formPortfolio, setFormPortfolio] = useState(resolvePortfolio);
   const [fundName, setFundName] = useState('');
   const [monthlySip, setMonthlySip] = useState('');
   const [expectedCagr, setExpectedCagr] = useState('');
@@ -45,11 +46,20 @@ export function SIPFormModal({
   const [error, setError] = useState('');
   const [isValidatingScheme, setIsValidatingScheme] = useState(false);
   const { lookupScheme } = useMutualFundLookup();
+  const hasInitializedRef = useRef(false);
 
-  // Auto-fill values when editing
+  // Auto-fill values when opening
   useEffect(() => {
+    if (!isOpen) {
+      hasInitializedRef.current = false;
+      return;
+    }
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+
+    const initialPortfolio = portfolioName === 'all' ? (portfolioOptions[0]?.name || 'rammohan') : portfolioName;
     if (editingAccount) {
-      setFormPortfolio(portfolioName);
+      setFormPortfolio(initialPortfolio);
       setFundName(editingAccount.fund_name);
       setMonthlySip(editingAccount.monthly_sip.toString());
       setExpectedCagr(editingAccount.expected_cagr.toString());
@@ -60,7 +70,7 @@ export function SIPFormModal({
       setMfSchemeCode(editingAccount.mf_scheme_code ?? '');
       setNotes(editingAccount.notes ?? '');
     } else {
-      setFormPortfolio(portfolioName);
+      setFormPortfolio(initialPortfolio);
       setFundName('');
       setMonthlySip('');
       setExpectedCagr('12.00'); // default Mutual Fund CAGR is 12%
@@ -72,6 +82,7 @@ export function SIPFormModal({
       setNotes('');
     }
     setError('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingAccount, isOpen, portfolioName]);
 
   const handleValidateScheme = useCallback(async () => {
@@ -101,7 +112,8 @@ export function SIPFormModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!fundName || !monthlySip || !expectedCagr || !startDate) {
+    const trimmedFund = fundName.trim();
+    if (!trimmedFund || !monthlySip || !expectedCagr || !startDate) {
       setError('Fund Name, Monthly SIP, Expected CAGR, and Start Date are required.');
       return;
     }
@@ -135,7 +147,7 @@ export function SIPFormModal({
     setError('');
 
     const payload: SIPPayload = {
-      fund_name: fundName,
+      fund_name: trimmedFund,
       monthly_sip: sip,
       expected_cagr: cagr,
       units: u,
@@ -150,7 +162,8 @@ export function SIPFormModal({
       if (editingAccount) {
         await onUpdate(editingAccount.id, payload);
       } else {
-        await onAdd(formPortfolio, payload);
+        const targetPort = formPortfolio === 'all' ? (portfolioOptions[0]?.name || 'rammohan') : formPortfolio;
+        await onAdd(targetPort, payload);
       }
       onClose();
     } catch (err) {
@@ -160,8 +173,6 @@ export function SIPFormModal({
       setLoading(false);
     }
   };
-
-  if (!isOpen) return null;
 
   return (
     <Modal
@@ -233,7 +244,8 @@ export function SIPFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer"
+            disabled={loading}
+            className="flex-1 border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 hover:bg-[var(--surface-secondary)] shadow-sm ios-press transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -250,11 +262,12 @@ export function SIPFormModal({
           <div className="pt-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
+              disabled={loading}
               onClick={() => {
                 onClose();
                 onDelete(editingAccount);
               }}
-              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press"
+              className="w-full flex items-center justify-center gap-2 text-[var(--negative)] bg-[var(--negative-soft)] hover:bg-[var(--negative)]/15 font-semibold text-sm rounded-[var(--radius-medium)] h-11 py-2.5 transition-colors cursor-pointer border border-[var(--negative)]/30 ios-press disabled:opacity-50"
             >
               <Trash2 size={16} />
               Delete Mutual Fund / SIP

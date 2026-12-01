@@ -38,7 +38,7 @@ export function usePortfolioState({ onAuthExpired }: UsePortfolioStateOptions = 
       isUsingCachedData: query.isUsingCachedData,
       isCacheStale: query.isCacheStale,
       cacheUpdatedAt: query.cacheUpdatedAt,
-      isAuthRequired: false,
+      isAuthRequired: query.isAuthError,
       isMutating: sync.isMutating,
       isMutatingRef: sync.isMutatingRef,
       lastPriceFetch: refresh.lastPriceFetch,

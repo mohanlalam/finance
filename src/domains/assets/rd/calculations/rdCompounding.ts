@@ -39,7 +39,7 @@ export function getRDTotalTenureMonths(account: RDAccount): number {
   const matDay = m.getDate();
   const lastDayOfMatMonth = getDaysInMonth(m.getFullYear(), m.getMonth());
 
-  if (matDay === lastDayOfMatMonth && matDay !== startDay) {
+  if (matDay === lastDayOfMatMonth && matDay > startDay) {
     return Math.max(1, rawMonths + 1);
   }
   return Math.max(1, rawMonths);
@@ -54,7 +54,7 @@ export function getRDInvestedAmount(account: RDAccount, now: Date = new Date()):
     for (let i = 0; i < len; i++) {
       const c = account.contributions[i];
       const cDate = parseLocalDate(c?.date);
-      if (!cDate || cDate.getTime() <= nowMs) {
+      if (cDate && !isNaN(cDate.getTime()) && cDate.getTime() <= nowMs) {
         sum += Math.max(0, Number(c?.amount) || 0);
       }
     }

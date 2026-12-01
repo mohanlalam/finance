@@ -1,5 +1,6 @@
 import { Portfolio } from '../types/portfolio';
 import { formatINR } from './formatters';
+import { parseLocalDate } from './dateUtils';
 import { logger } from '../infrastructure/logging/logger';
 
 const NOTIFICATION_LOCK_PREFIX = 'finance_notif_sent_';
@@ -102,16 +103,32 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
     // ignore
   }
 
+  const getLockItem = (key: string): string | null => {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  };
+  const setLockItem = (key: string, val: string): void => {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(key, val);
+    } catch {
+      // ignore
+    }
+  };
+
   portfolios.forEach((portfolio) => {
     // 1. Fixed Deposits maturing within 7 days
     (portfolio.fixedDeposits || []).forEach((fd) => {
       if (fd.status === 'matured' || !fd.maturity_date) return;
-      const matDate = new Date(fd.maturity_date).getTime();
+      const matDate = parseLocalDate(fd.maturity_date);
+      if (isNaN(matDate)) return;
       const diffDays = Math.ceil((matDate - now) / ONE_DAY_MS);
 
       if (diffDays >= 0 && diffDays <= 7) {
         const lockKey = `${NOTIFICATION_LOCK_PREFIX}fd_${fd.id}_${todayStr}`;
-        if (!localStorage.getItem(lockKey)) {
+        if (!getLockItem(lockKey)) {
           const sent = sendNotification('FD Maturity Reminder', {
             body: `${fd.bank_name} FD (${formatINR(fd.maturity_amount || fd.principal_amount)}) matures in ${
               diffDays === 0 ? 'today' : diffDays === 1 ? 'tomorrow' : `${diffDays} days`
@@ -119,7 +136,7 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
             tag: `fd-${fd.id}`,
           });
           if (sent) {
-            localStorage.setItem(lockKey, '1');
+            setLockItem(lockKey, '1');
             dispatchedCount++;
           }
         }
@@ -129,7 +146,8 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
     // 2. Insurance renewals within 30 days
     (portfolio.insurances || []).forEach((ins) => {
       if (!ins.renewal_date) return;
-      const renDate = new Date(ins.renewal_date).getTime();
+      const renDate = parseLocalDate(ins.renewal_date);
+      if (isNaN(renDate)) return;
       const diffDays = Math.ceil((renDate - now) / ONE_DAY_MS);
 
       if (diffDays >= 0 && diffDays <= 30) {
@@ -137,7 +155,7 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
         const isAlertMilestone = diffDays === 30 || diffDays === 14 || diffDays === 7 || diffDays <= 1;
         if (isAlertMilestone) {
           const lockKey = `${NOTIFICATION_LOCK_PREFIX}ins_${ins.id}_${todayStr}_${diffDays}`;
-          if (!localStorage.getItem(lockKey)) {
+          if (!getLockItem(lockKey)) {
             const sent = sendNotification('Insurance Renewal Due', {
               body: `${ins.policy_name} (${ins.provider || 'Policy'}) premium renewal is due in ${
                 diffDays === 0 ? 'today' : diffDays === 1 ? 'tomorrow' : `${diffDays} days`
@@ -145,7 +163,7 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
               tag: `ins-${ins.id}`,
             });
             if (sent) {
-              localStorage.setItem(lockKey, '1');
+              setLockItem(lockKey, '1');
               dispatchedCount++;
             }
           }
@@ -156,12 +174,13 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
     // 3. Document Expirations within 14 days
     (portfolio.documents || []).forEach((doc) => {
       if (!doc.expiry_date) return;
-      const expDate = new Date(doc.expiry_date).getTime();
+      const expDate = parseLocalDate(doc.expiry_date);
+      if (isNaN(expDate)) return;
       const diffDays = Math.ceil((expDate - now) / ONE_DAY_MS);
 
       if (diffDays >= 0 && diffDays <= 14) {
         const lockKey = `${NOTIFICATION_LOCK_PREFIX}doc_${doc.id}_${todayStr}`;
-        if (!localStorage.getItem(lockKey)) {
+        if (!getLockItem(lockKey)) {
           const sent = sendNotification('Document Expiry Alert', {
             body: `"${doc.name}" expires in ${
               diffDays === 0 ? 'today' : diffDays === 1 ? 'tomorrow' : `${diffDays} days`
@@ -169,7 +188,7 @@ export function checkAndNotifyMaturities(portfolios: Portfolio[]): number {
             tag: `doc-${doc.id}`,
           });
           if (sent) {
-            localStorage.setItem(lockKey, '1');
+            setLockItem(lockKey, '1');
             dispatchedCount++;
           }
         }

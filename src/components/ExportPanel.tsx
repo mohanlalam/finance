@@ -6,6 +6,7 @@ import { ImportRow } from '../domains/portfolio/export/csvImportParser';
 import { ExportDropdown } from './export/ExportDropdown';
 import { BackupRestoreModal } from './export/BackupRestoreModal';
 import { CSVImportModal } from './export/CSVImportModal';
+import { useToastActions } from '../contexts/ToastContext';
 
 export interface ExportPanelProps {
   portfolios: Portfolio[];
@@ -18,6 +19,7 @@ export default React.memo(function ExportPanel({
   onImportCSV,
   portfolioOptions,
 }: ExportPanelProps) {
+  const { addToast } = useToastActions();
   const [showImport, setShowImport] = useState(false);
   const [showRestoreModal, setShowRestoreModal] = useState(false);
   const [backupJSONText, setBackupJSONText] = useState('');
@@ -29,7 +31,7 @@ export default React.memo(function ExportPanel({
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
-      alert('Backup file is too large (exceeds 10MB limit).');
+      addToast('Backup file is too large (exceeds 10MB limit).', 'error');
       e.target.value = '';
       return;
     }
@@ -41,6 +43,9 @@ export default React.memo(function ExportPanel({
       const report = validateBackupJSON(text, portfolios);
       setValidationReport(report);
       setShowRestoreModal(true);
+    };
+    reader.onerror = () => {
+      addToast('Failed to read backup file. Please try again.', 'error');
     };
     reader.readAsText(file);
     e.target.value = '';

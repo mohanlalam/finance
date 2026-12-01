@@ -64,13 +64,13 @@ export const BatchQuarantineReview: React.FC<BatchQuarantineReviewProps> = ({
           // Extract quick summary text
           let summary = '';
           if (assetType === 'fd') {
-            summary = `${item.formData.institutionName || 'FD'}: ₹${formatINR(Number(item.formData.principalAmount) || 0)} @ ${item.formData.interestRate}%`;
+            summary = `${item.formData.institutionName || 'FD'}: ${formatINR(Number(item.formData.principalAmount) || 0)} @ ${item.formData.interestRate}%`;
           } else if (assetType === 'gold') {
             summary = `${item.formData.itemName || 'Gold'}: ${item.formData.weightGrams}g (${item.formData.purity})`;
           } else if (assetType === 'insurance') {
-            summary = `${item.formData.policyName || 'Policy'}: Cover ₹${formatINR(Number(item.formData.sumAssured) || 0)}`;
+            summary = `${item.formData.policyName || 'Policy'}: Cover ${formatINR(Number(item.formData.sumAssured) || 0)}`;
           } else if (assetType === 'sip' || assetType === 'stocks') {
-            summary = `${item.formData.fundName || item.formData.stockName || 'Holding'}: ₹${formatINR(Number(item.formData.currentValuation || item.formData.avgBuyPrice) || 0)}`;
+            summary = `${item.formData.fundName || item.formData.stockName || 'Holding'}: ${formatINR(Number(item.formData.currentValuation || item.formData.avgBuyPrice) || 0)}`;
           } else {
             summary = item.file.name;
           }
@@ -78,70 +78,74 @@ export const BatchQuarantineReview: React.FC<BatchQuarantineReviewProps> = ({
           return (
             <div
               key={item.id}
-              onClick={() => onSelectIndex(idx)}
-              className={`p-3 rounded-[var(--radius-small)] border transition-all cursor-pointer select-none relative group text-left ${
+              className={`rounded-[var(--radius-small)] border transition-all relative group flex items-stretch ${
                 isSelected
-                  ? 'bg-blue-500/10 border-blue-500/50 shadow-sm ring-1 ring-blue-500/30'
+                  ? 'bg-[var(--accent-blue-soft)] border-[var(--accent-blue)]/50 shadow-sm ring-1 ring-[var(--accent-blue)]/30'
                   : 'bg-[var(--surface)] border-[var(--border-subtle)] hover:border-[var(--text-tertiary)]'
               }`}
             >
-              <div className="flex items-start justify-between gap-2 mb-1.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                    {assetType.toUpperCase()}
-                  </span>
-                  <span className="text-[10px] font-bold text-[var(--text-primary)] truncate max-w-[140px]" title={item.file.name}>
-                    {item.file.name}
-                  </span>
-                </div>
+              <button
+                type="button"
+                onClick={() => onSelectIndex(idx)}
+                className="flex-1 min-w-0 p-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] rounded-[var(--radius-small)]"
+              >
+                <div className="flex items-start justify-between gap-2 mb-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                      {assetType.toUpperCase()}
+                    </span>
+                    <span className="text-[10px] font-bold text-[var(--text-primary)] truncate max-w-[140px]" title={item.file.name}>
+                      {item.file.name}
+                    </span>
+                  </div>
 
-                <div className="flex items-center gap-1">
                   <ImportConfidenceBadge
                     confidence={ext?.overallConfidence}
                     source={matchDetails}
                   />
-                  {batchItems.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onRemoveItem(item.id);
-                      }}
-                      className="text-[var(--text-tertiary)] hover:text-[var(--negative)] p-1 rounded transition-colors"
-                      title="Remove from batch"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Financial summary & Entity Disambiguation */}
-              <p className="text-xs font-semibold text-[var(--text-primary)] truncate mb-2">
-                {summary}
-              </p>
-
-              <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-subtle)]/60 text-[10px]">
-                <div className="flex items-center gap-1 text-[var(--accent-blue)] font-bold">
-                  <User size={11} />
-                  <span>{memberLabel}</span>
-                  <span className="text-[9px] text-[var(--text-tertiary)] font-normal truncate max-w-[100px]" title={matchDetails}>
-                    ({item.disambiguation?.matchType})
-                  </span>
                 </div>
 
-                <div className="flex items-center gap-1 text-[var(--text-secondary)] font-medium">
-                  {isSelected ? (
-                    <span className="text-blue-600 dark:text-blue-400 font-bold flex items-center gap-0.5">
-                      <Pencil size={11} /> Editing
+                {/* Financial summary & Entity Disambiguation */}
+                <p className="text-xs font-semibold text-[var(--text-primary)] truncate mb-2">
+                  {summary}
+                </p>
+
+                <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-subtle)]/60 text-[10px]">
+                  <div className="flex items-center gap-1 text-[var(--accent-blue)] font-bold">
+                    <User size={11} />
+                    <span>{memberLabel}</span>
+                    <span className="text-[9px] text-[var(--text-tertiary)] font-normal truncate max-w-[100px]" title={matchDetails}>
+                      ({item.disambiguation?.matchType})
                     </span>
-                  ) : (
-                    <span className="flex items-center gap-0.5 group-hover:text-[var(--text-primary)]">
-                      Review <ChevronRight size={10} />
-                    </span>
-                  )}
+                  </div>
+
+                  <div className="flex items-center gap-1 text-[var(--text-secondary)] font-medium">
+                    {isSelected ? (
+                      <span className="text-[var(--accent-blue)] font-bold flex items-center gap-0.5">
+                        <Pencil size={11} /> Editing
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-0.5 group-hover:text-[var(--text-primary)]">
+                        Review <ChevronRight size={10} />
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </button>
+
+              {batchItems.length > 1 && (
+                <div className="flex items-start p-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onRemoveItem(item.id)}
+                    className="min-w-[32px] min-h-[32px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--negative)] rounded transition-colors cursor-pointer"
+                    title="Remove from batch"
+                    aria-label={`Remove ${item.file.name} from batch`}
+                  >
+                    <Trash2 size={13} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X } from './icons/AppIcons';
+import { X, Share2, IndianRupee } from './icons/AppIcons';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -29,13 +29,17 @@ export default function PWAInstallBanner() {
     }
 
     // Check dismissal in localStorage
-    const dismissedAt = localStorage.getItem('pwa_banner_dismissed');
-    if (dismissedAt) {
-      const dismissedTime = parseInt(dismissedAt, 10);
-      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-      if (Date.now() - dismissedTime < thirtyDaysMs) {
-        return;
+    try {
+      const dismissedAt = localStorage.getItem('pwa_banner_dismissed');
+      if (dismissedAt) {
+        const dismissedTime = parseInt(dismissedAt, 10);
+        const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+        if (Number.isFinite(dismissedTime) && Date.now() - dismissedTime < thirtyDaysMs) {
+          return;
+        }
       }
+    } catch {
+      // Ignore storage failures
     }
 
     // Check iOS Safari
@@ -63,7 +67,11 @@ export default function PWAInstallBanner() {
   const handleDismiss = () => {
     setIsVisible(false);
     setShowInstructions(false);
-    localStorage.setItem('pwa_banner_dismissed', Date.now().toString());
+    try {
+      localStorage.setItem('pwa_banner_dismissed', Date.now().toString());
+    } catch {
+      // Ignore storage failures
+    }
   };
 
   const handleInstallClick = async () => {
@@ -74,14 +82,17 @@ export default function PWAInstallBanner() {
 
     if (!deferredPrompt) return;
 
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    
-    if (outcome === 'accepted') {
-      setIsVisible(false);
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setIsVisible(false);
+      }
+    } catch {
+      // Ignore cancelled/failed native prompt
+    } finally {
+      setDeferredPrompt(null);
     }
-    
-    setDeferredPrompt(null);
   };
 
   if (!isVisible) return null;
@@ -92,9 +103,7 @@ export default function PWAInstallBanner() {
         <div className="absolute top-full mt-2 left-0 right-0 md:top-auto md:bottom-full md:mb-2 bg-[var(--surface-solid)] text-[var(--text-primary)] text-sm p-3 rounded-[var(--radius-medium)] shadow-xl border border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
             <span>Tap</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5 text-[var(--accent-blue)] shrink-0" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 15v4c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2v-4M17 8l-5-5-5 5M12 3v12" />
-            </svg>
+            <Share2 size={18} className="text-[var(--accent-blue)] shrink-0" aria-hidden="true" />
             <span>then <strong>Add to Home Screen</strong></span>
           </div>
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[8px] border-b-[var(--surface-solid)] md:hidden" />
@@ -105,9 +114,7 @@ export default function PWAInstallBanner() {
       <div className="bg-[var(--surface-solid)]/95 backdrop-blur-xl border border-[var(--border-subtle)] rounded-[var(--radius-large)] shadow-floating p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-[var(--radius-medium)] bg-[var(--accent-blue)] text-white shadow-sm flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-6 h-6 text-white" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 11v-1m-6-3a9 9 0 1118 0 9 9 0 01-18 0z" />
-            </svg>
+            <IndianRupee size={22} className="text-white" aria-hidden="true" />
           </div>
           <p className="text-sm font-medium text-[var(--text-primary)] leading-tight">
             Add Family Wealth to Home Screen for fast, native access

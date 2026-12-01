@@ -15,7 +15,7 @@ Date: ${formattedDate}
 
 — Shared via Family Wealth Tracker`;
 
-  if (navigator.share) {
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share({
         title: `${holding.ticker} Holding Summary`,
@@ -43,7 +43,7 @@ Date: ${formattedDate}
 
 — Shared via Family Wealth Tracker`;
 
-  if (navigator.share) {
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share({
         title: `Portfolio Summary: ${summary.name}`,
@@ -60,6 +60,10 @@ Date: ${formattedDate}
 }
 
 function copyToClipboard(text: string, addToast?: (msg: string, type: 'success' | 'error' | 'info' | 'warning') => void) {
+  if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+    if (addToast) addToast('Clipboard not supported in this browser', 'error');
+    return;
+  }
   navigator.clipboard.writeText(text)
     .then(() => {
       if (addToast) addToast('Copied to clipboard', 'success');
@@ -77,7 +81,7 @@ Date: ${formattedDate}
 
 — Shared via Family Wealth Tracker`;
 
-  if (navigator.share) {
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share({
         title,

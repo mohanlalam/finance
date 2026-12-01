@@ -43,20 +43,20 @@ export function ContextMenu({ isOpen, position, onClose, items }: ContextMenuPro
       <div 
         className="absolute"
         style={{ 
-          top: Math.min(position.y, window.innerHeight - (items.length * 45 + 20)), 
-          left: Math.min(position.x, window.innerWidth - 190) 
+          top: Math.max(8, Math.min(position.y, window.innerHeight - (items.length * 45 + 20))), 
+          left: Math.max(8, Math.min(position.x, window.innerWidth - 190)) 
         }}
       >
         {/* Menu card */}
         <div 
           ref={menuRef}
-          className="bg-[var(--surface-solid)] border border-[var(--border-subtle)] rounded-[var(--radius-medium)] shadow-xl overflow-hidden min-w-[180px] origin-top-left animate-in fade-in zoom-in-95 duration-200"
-          style={{ animationTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+          className="bg-[var(--surface-solid)] border border-[var(--border-subtle)] rounded-[var(--radius-medium)] shadow-xl overflow-hidden min-w-[180px] origin-top-left animate-fade-in"
         >
           <div className="flex flex-col">
             {items.map((item, index) => (
               <button
                 key={index}
+                type="button"
                 role="menuitem"
                 onClick={() => {
                   item.onClick();

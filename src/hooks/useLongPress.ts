@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 export interface UseLongPressOptions {
   onLongPress: (e: React.TouchEvent | React.MouseEvent) => void;
@@ -9,17 +9,27 @@ export function useLongPress({ onLongPress, delay = 500 }: UseLongPressOptions) 
   const timeout = useRef<ReturnType<typeof setTimeout>>();
   const startPos = useRef<{ x: number; y: number } | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (timeout.current) clearTimeout(timeout.current);
+    };
+  }, []);
+
   const start = useCallback(
     (e: React.TouchEvent | React.MouseEvent) => {
+      if (timeout.current) clearTimeout(timeout.current);
       // Record starting position to check for movement
       if ('touches' in e) {
+        if (e.touches.length === 0) return;
         startPos.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       } else {
         startPos.current = { x: e.clientX, y: e.clientY };
       }
 
       timeout.current = setTimeout(() => {
-        if ('vibrate' in navigator) { try { navigator.vibrate(10); } catch { /* ignore vibrate error */ } }
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          try { navigator.vibrate(10); } catch { /* ignore vibrate error */ }
+        }
         onLongPress(e);
       }, delay);
     },
@@ -29,6 +39,7 @@ export function useLongPress({ onLongPress, delay = 500 }: UseLongPressOptions) 
   const clear = useCallback(() => {
     if (timeout.current) {
       clearTimeout(timeout.current);
+      timeout.current = undefined;
     }
   }, []);
 
@@ -40,6 +51,7 @@ export function useLongPress({ onLongPress, delay = 500 }: UseLongPressOptions) 
       let currentY = 0;
 
       if ('touches' in e) {
+        if (e.touches.length === 0) return;
         currentX = e.touches[0].clientX;
         currentY = e.touches[0].clientY;
       } else {

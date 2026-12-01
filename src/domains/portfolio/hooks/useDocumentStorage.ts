@@ -17,15 +17,17 @@ export function useDocumentStorage() {
   }, []);
 
   const openDocument = useCallback(async (filePath: string): Promise<void> => {
-    // Enforce automated biometric re-authentication after 15 minutes of inactivity
+    // Enforce fail-closed re-authentication after 15 minutes of inactivity
     if (isReauthRequired(15 * 60 * 1000)) {
       if (isBiometricsEnrolled()) {
         const pinHash = await authenticateWithBiometrics();
         if (!pinHash) {
           throw new Error('Biometric re-authentication required to view confidential document');
         }
+        updateLastAuthTime();
+      } else {
+        throw new Error('Session expired — please lock and re-enter your PIN to view confidential documents');
       }
-      updateLastAuthTime();
     } else {
       updateLastAuthTime();
     }
