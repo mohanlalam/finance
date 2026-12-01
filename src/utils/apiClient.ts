@@ -43,10 +43,12 @@ export function getEnvironmentIssue(): string {
 // Cache the hashed PIN for the lifetime of the session — avoids a
 // SubtleCrypto.digest() call on every API request (price ticks, etc.)
 let _cachedPinHash: string | null = null;
+const responseEtagCache = new Map<string, { etag: string; data: unknown }>();
 
 export function clearApiSessionCache(): void {
   _cachedPinHash = null;
   inflightRequests.clear();
+  responseEtagCache.clear();
 }
 
 /**
@@ -150,10 +152,17 @@ export async function invokeFunction<T>(pathAndQuery: string, options: FunctionR
     throw new AppApiError(envIssue, 'config');
   }
 
-  const isGetLike = !options.skipCache && (!options.method || options.method.toUpperCase() === 'GET' || (options.method.toUpperCase() === 'POST' && pathAndQuery.includes('market-data')));
+  const method = (options.method || 'GET').toUpperCase();
+  const isGetMethod = method === 'GET' && !options.skipCache;
+  const isGetLike = !options.skipCache && (method === 'GET' || (method === 'POST' && pathAndQuery.includes('market-data')));
   const customPin = options.headers?.['X-App-Pin'] || options.headers?.['x-app-pin'] || '';
-  const cacheKey = `${options.method || 'GET'}:${pathAndQuery}:${customPin}:${options.body ? JSON.stringify(options.body) : ''}`;
-  
+  const cacheKey = `${method}:${pathAndQuery}:${customPin}:${options.body ? JSON.stringify(options.body) : ''}`;
+
+  // Any mutating request invalidates cached GET ETags so reloads fetch fresh data cleanly
+  if (method !== 'GET' && !pathAndQuery.includes('market-data')) {
+    responseEtagCache.clear();
+  }
+
   if (isGetLike && inflightRequests.has(cacheKey)) {
     return inflightRequests.get(cacheKey) as Promise<T>;
   }
@@ -164,6 +173,11 @@ export async function invokeFunction<T>(pathAndQuery: string, options: FunctionR
 
     try {
       const defaultHeaders = await buildHeaders();
+      const cachedEtagEntry = isGetMethod ? responseEtagCache.get(cacheKey) : undefined;
+      if (cachedEtagEntry && !options.headers?.['If-None-Match']) {
+        defaultHeaders['If-None-Match'] = cachedEtagEntry.etag;
+      }
+
       const res = await fetch(`${SUPABASE_URL}/functions/v1/${pathAndQuery}`, {
         ...options,
         headers: { ...defaultHeaders, ...(options.headers ?? {}) },
@@ -171,8 +185,13 @@ export async function invokeFunction<T>(pathAndQuery: string, options: FunctionR
         signal: controller.signal,
       });
 
+      if (res.status === 304 && cachedEtagEntry) {
+        return cachedEtagEntry.data as T;
+      }
+
       const text = await res.text().catch(() => '');
       if (!res.ok) {
+        if (isGetMethod) responseEtagCache.delete(cacheKey);
         let message = text;
         try {
           const json = JSON.parse(text) as { error?: string; message?: string };
@@ -184,9 +203,14 @@ export async function invokeFunction<T>(pathAndQuery: string, options: FunctionR
       }
 
       if (!text || !text.trim()) return null as T;
-      
+
       try {
-        return JSON.parse(text) as T;
+        const parsed = JSON.parse(text) as T;
+        const responseEtag = res.headers?.get?.('ETag') || res.headers?.get?.('etag');
+        if (isGetMethod && responseEtag) {
+          responseEtagCache.set(cacheKey, { etag: responseEtag, data: parsed });
+        }
+        return parsed;
       } catch {
         throw new AppApiError('Invalid JSON response received from server.', 'server', {
           status: res.status,

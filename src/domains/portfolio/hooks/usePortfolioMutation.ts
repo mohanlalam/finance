@@ -1,14 +1,22 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { portfolioService } from '../../../compositionRoot';
 import { portfolioSyncService } from '../services/portfolioSyncService';
 import { offlineOutboxService } from '../services/offlineOutboxService';
-import { AssetPayload } from '../../../types/portfolio';
+import {
+  applyOptimisticAssetDelete,
+  applyOptimisticAssetUpdate,
+  applyOptimisticPortfolioDelete,
+  applyOptimisticPortfolioRename,
+} from '../services/optimisticMutationHelper';
+import { AssetPayload, Portfolio } from '../../../types/portfolio';
 import { AppApiError } from '../../../utils/apiClient';
 import { logger } from '../../../infrastructure/logging/logger';
 
 interface UsePortfolioMutationOptions {
   onReload: () => Promise<void>;
   onAuthExpired?: () => void;
+  portfolios?: Portfolio[];
+  setPortfolios?: React.Dispatch<React.SetStateAction<Portfolio[]>>;
 }
 
 function isNetworkError(err: unknown): boolean {
@@ -22,7 +30,35 @@ function isNetworkError(err: unknown): boolean {
   return false;
 }
 
-export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMutationOptions) {
+export function usePortfolioMutation({
+  onReload,
+  onAuthExpired,
+  portfolios,
+  setPortfolios,
+}: UsePortfolioMutationOptions) {
+  const portfoliosRef = useRef(portfolios);
+  useEffect(() => {
+    portfoliosRef.current = portfolios;
+  }, [portfolios]);
+
+  const applyOptimistic = useCallback(
+    (transform: (prev: Portfolio[]) => Portfolio[]): Portfolio[] | null => {
+      if (!setPortfolios || !portfoliosRef.current) return null;
+      const snapshot = portfoliosRef.current;
+      setPortfolios((prev) => transform(prev));
+      return snapshot;
+    },
+    [setPortfolios]
+  );
+
+  const rollbackOptimistic = useCallback(
+    (snapshot: Portfolio[] | null) => {
+      if (snapshot && setPortfolios) {
+        setPortfolios(snapshot);
+      }
+    },
+    [setPortfolios]
+  );
   // Initialize auto-sync listener when network is restored
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -81,11 +117,13 @@ export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMu
 
   const renamePortfolio = useCallback(
     async (id: string, newLabel: string) => {
+      const snapshot = applyOptimistic((prev) => applyOptimisticPortfolioRename(prev, id, newLabel));
       try {
         await portfolioService.renamePortfolio(id, newLabel);
         await onReload();
       } catch (err) {
         if (err instanceof AppApiError && err.code === 'auth') {
+          rollbackOptimistic(snapshot);
           onAuthExpired?.();
           throw err;
         }
@@ -93,19 +131,22 @@ export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMu
           await offlineOutboxService.enqueue('RENAME_PORTFOLIO', { id, newLabel });
           return;
         }
+        rollbackOptimistic(snapshot);
         throw err;
       }
     },
-    [onReload, onAuthExpired]
+    [onReload, onAuthExpired, applyOptimistic, rollbackOptimistic]
   );
 
   const deletePortfolio = useCallback(
     async (id: string) => {
+      const snapshot = applyOptimistic((prev) => applyOptimisticPortfolioDelete(prev, id));
       try {
         await portfolioService.deletePortfolio(id);
         await onReload();
       } catch (err) {
         if (err instanceof AppApiError && err.code === 'auth') {
+          rollbackOptimistic(snapshot);
           onAuthExpired?.();
           throw err;
         }
@@ -113,10 +154,11 @@ export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMu
           await offlineOutboxService.enqueue('DELETE_PORTFOLIO', { id });
           return;
         }
+        rollbackOptimistic(snapshot);
         throw err;
       }
     },
-    [onReload, onAuthExpired]
+    [onReload, onAuthExpired, applyOptimistic, rollbackOptimistic]
   );
 
   const addAsset = useCallback(
@@ -149,11 +191,13 @@ export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMu
 
   const updateAsset = useCallback(
     async (assetType: string, id: string, payload: Partial<AssetPayload>) => {
+      const snapshot = applyOptimistic((prev) => applyOptimisticAssetUpdate(prev, assetType, id, payload));
       try {
         await portfolioService.updateAsset(assetType, id, payload);
         await onReload();
       } catch (err) {
         if (err instanceof AppApiError && err.code === 'auth') {
+          rollbackOptimistic(snapshot);
           onAuthExpired?.();
           throw err;
         }
@@ -161,19 +205,22 @@ export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMu
           await offlineOutboxService.enqueue('UPDATE_ASSET', { assetType, id, payload });
           return;
         }
+        rollbackOptimistic(snapshot);
         throw err;
       }
     },
-    [onReload, onAuthExpired]
+    [onReload, onAuthExpired, applyOptimistic, rollbackOptimistic]
   );
 
   const deleteAsset = useCallback(
     async (assetType: string, id: string) => {
+      const snapshot = applyOptimistic((prev) => applyOptimisticAssetDelete(prev, assetType, id));
       try {
         await portfolioService.deleteAsset(assetType, id);
         await onReload();
       } catch (err) {
         if (err instanceof AppApiError && err.code === 'auth') {
+          rollbackOptimistic(snapshot);
           onAuthExpired?.();
           throw err;
         }
@@ -181,10 +228,11 @@ export function usePortfolioMutation({ onReload, onAuthExpired }: UsePortfolioMu
           await offlineOutboxService.enqueue('DELETE_ASSET', { assetType, id });
           return;
         }
+        rollbackOptimistic(snapshot);
         throw err;
       }
     },
-    [onReload, onAuthExpired]
+    [onReload, onAuthExpired, applyOptimistic, rollbackOptimistic]
   );
 
   const triggerNetWorthSnapshot = useCallback(async () => {

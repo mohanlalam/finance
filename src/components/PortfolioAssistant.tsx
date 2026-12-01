@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Portfolio } from '../types/portfolio';
-import { askAssistant, AssistantResponse } from '../utils/assistant';
+import type { AssistantResponse } from '../domains/ai/assistant/assistantTypes';
 import { Send, Sparkles, Trash2, Copy, Check, Bot, User, Search, Clock, Shield, PieChart as PieChartIcon, Award, Landmark, Activity } from './icons/AppIcons';
 import ConfirmModal from './ConfirmModal';
 import { logger } from '../infrastructure/logging/logger';
@@ -415,9 +415,10 @@ export default function PortfolioAssistant({ portfolios, onSelectAsset }: Portfo
     setQuery('');
     setIsLoading(true);
 
-    await new Promise(r => setTimeout(r, 350));
+    await new Promise(r => setTimeout(r, 200));
 
     try {
+      const { askAssistant } = await import('../utils/assistant');
       const res = askAssistant(userQuery, portfolios);
       const assistantMsg: ChatMessage = {
         id: Math.random().toString(36).substring(7),
@@ -537,6 +538,9 @@ export default function PortfolioAssistant({ portfolios, onSelectAsset }: Portfo
             ref={inputRef}
             type="text"
             value={query}
+            onFocus={() => {
+              void import('../utils/assistant').catch(() => {});
+            }}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask a question about your portfolio..."
             className="w-full bg-[var(--surface-secondary)] border border-[var(--border-subtle)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/20 rounded-[10px] pl-9 pr-12 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-all shadow-sm min-h-[44px]"

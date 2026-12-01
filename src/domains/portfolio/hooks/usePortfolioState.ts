@@ -13,6 +13,8 @@ export function usePortfolioState({ onAuthExpired }: UsePortfolioStateOptions = 
   const mutations = usePortfolioMutation({
     onReload: query.load,
     onAuthExpired,
+    portfolios: query.portfolios,
+    setPortfolios: query.setPortfolios,
   });
   const refresh = usePortfolioRefresh({
     portfolios: query.portfolios,

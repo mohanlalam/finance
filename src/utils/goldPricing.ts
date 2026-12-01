@@ -127,9 +127,12 @@ export function isGoldRateStale(): boolean {
   }
 }
 
+let inFlightGoldFetch: Promise<GoldRates> | null = null;
+
 /**
  * Fetches real-time MCX & IBJA Gold Bullion spot rate.
  * Uses XAU/INR global bullion rate with statutory Indian duties/GST conversion.
+ * Coalesces concurrent requests via in-flight promise deduplication.
  */
 export async function fetchLiveGoldRates(forceRefresh = false): Promise<GoldRates> {
   const snapshot = getStoredGoldSnapshot();
@@ -138,27 +141,45 @@ export async function fetchLiveGoldRates(forceRefresh = false): Promise<GoldRate
     return deriveGoldRates();
   }
 
-  try {
-    const quote = await mcxGoldDataProvider.getGoldSpotRate();
-    if (quote) {
-      const newSnapshot: GoldRateSnapshot = {
-        rate24k: quote.rate24k,
-        previousClose: quote.previousClose,
-        changeINR: quote.changeINR,
-        changePercent: quote.changePercent,
-        isLive: true,
-        lastFetchedAt: new Date().toISOString(),
-        source: quote.source,
-      };
-      saveStoredGoldSnapshot(newSnapshot);
-      return deriveGoldRates();
-    }
-  } catch (err) {
-    logger.warn('[goldPricing] Live gold fetch warning', { error: String(err) });
+  if (!forceRefresh && inFlightGoldFetch) {
+    return inFlightGoldFetch;
   }
 
-  // Fallback to existing snapshot
-  return deriveGoldRates();
+  const run = (async () => {
+    try {
+      const quote = await mcxGoldDataProvider.getGoldSpotRate();
+      if (quote) {
+        const newSnapshot: GoldRateSnapshot = {
+          rate24k: quote.rate24k,
+          previousClose: quote.previousClose,
+          changeINR: quote.changeINR,
+          changePercent: quote.changePercent,
+          isLive: true,
+          lastFetchedAt: new Date().toISOString(),
+          source: quote.source,
+        };
+        saveStoredGoldSnapshot(newSnapshot);
+        return deriveGoldRates();
+      }
+    } catch (err) {
+      logger.warn('[goldPricing] Live gold fetch warning', { error: String(err) });
+    }
+
+    // Fallback to existing snapshot
+    return deriveGoldRates();
+  })();
+
+  if (!forceRefresh) {
+    inFlightGoldFetch = run;
+  }
+
+  try {
+    return await run;
+  } finally {
+    if (inFlightGoldFetch === run) {
+      inFlightGoldFetch = null;
+    }
+  }
 }
 
 /** Legacy alias for backwards compatibility */

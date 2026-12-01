@@ -1,8 +1,8 @@
 # 📋 Project Roadmap & Task Status — Family Portfolio Tracker
 
-**Document Version**: 3.6  
-**Current Release Status**: Milestone 3.6 (Full Codebase Security, Concurrency & Math Hardening) Complete  
-**Verification Pipeline**: 100% Passing (ESLint: 0, TypeScript: 0, Vitest: 357/357, Build: Clean)  
+**Document Version**: 3.7  
+**Current Release Status**: Milestone 3.7 (Performance Optimization Suite) Complete  
+**Verification Pipeline**: 100% Passing (ESLint: 0, TypeScript: 0, Vitest: 361/361, Build: Clean)  
 
 ---
 
@@ -68,7 +68,7 @@
 - [x] **Screen Reader & Keyboard Accessibility**: Configured ARIA live/status notifications (`role="status"`, `aria-label`), keyboard navigation, and focus restoration to the trigger element upon drawer dismissal.
 - [x] **Notification Badge Formatting**: Formatted badge counters with graceful overflow limits (`9+`, `99+`) and pluralized accessibility labels.
 - [x] **Expanded Unit Test Coverage**: Added 43 unit tests in `MobileBottomNav.test.tsx` verifying tab transitions, drawer opening/closing, focus management, and reduced motion.
-- [x] **Test Suite Milestone**: Verified 57 test files and 357 unit/integration tests with 100% pass rate (`auditRegressions.test.ts`).
+- [x] **Test Suite Milestone**: Verified 58 test files and 361 unit/integration tests with 100% pass rate (`auditRegressions.test.ts`, `performanceRegressions.test.ts`).
 
 ### ✅ Pillar 9: Exchange Quote Field Plumbing & Mobile Hero De-densification
 - [x] **Official Exchange Intraday Extremes**: Plumbed `dayHigh`, `dayLow`, and `prevClose` through Yahoo Finance provider, `marketDataCache`, Edge Functions, and portfolio calculation services for accurate post-market baseline calculations.

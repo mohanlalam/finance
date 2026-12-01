@@ -89,7 +89,18 @@ export default function App() {
 
   // PIN Lock Gate
   if (!pinVerified) {
-    return <PinLockScreen onUnlock={() => setPinVerified(true)} />;
+    return (
+      <PinLockScreen
+        onUnlock={() => {
+          try {
+            performance.mark('app_unlocked');
+          } catch {
+            // ignore environments without performance.mark
+          }
+          setPinVerified(true);
+        }}
+      />
+    );
   }
 
   return (

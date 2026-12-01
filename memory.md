@@ -1,6 +1,6 @@
 # 🧠 Architectural Memory & Engineering Lessons — Family Portfolio Tracker
 
-**Document Version**: 3.6  
+**Document Version**: 3.7  
 **Purpose**: Persistent engineering memory, incident post-mortems, and architectural decision records (ADRs).  
 **Protocol**: After any bug fix, user correction, or major architectural decision, append an entry to prevent regression.  
 
@@ -72,6 +72,11 @@
 - **Context**: A post-UI audit of remaining hooks, services, math modules, Edge Functions, build config, and CI pipelines surfaced a mutex deadlock in `OfflineOutboxService.drain()`, timeout token ownership races in `PortfolioSyncService`, standalone asset inclusion inside financial-only XIRR cash flows, empty-storage gold snapshot staleness initialized as fresh, unescaped HTML in PDF/secure-preview helpers, plaintext biometric PIN fallback paths, proxy/CORS/TLS relaxation, and stale `widgets` dead code.
 - **Decision**: Removed the outer mutex lock around `drain()`, added monotonic `activeToken` guards in `PortfolioSyncService`, excluded standalone Gold & Real Estate from financial portfolio cash flows while fixing Newton-Raphson clamp fallback, enforced HTML escaping / CSV formula prefix neutralization / fail-closed Web Crypto & Edge Function session/rate-limit checks, hardened Vite dev proxy & CSP, removed dead widget/screenshot files, and added `auditRegressions.test.ts` covering all core regressions.
 - **Consequence**: Zero mutex deadlocks or race resets, mathematically aligned XIRR metrics, fail-closed client & server security posture, and 100% pass rate across 57 test suites (357 tests).
+
+### ADR-014: Auth Fast-Path, Self-Hosted Fonts, Rolldown Vendor Isolation & Optimistic Writes (`v3.7`)
+- **Context**: `holdings-crud` and `gemini-proxy` ran DB `pin_rate_limits` reads/deletes even on valid HMAC `X-Session-Token` requests; Google Fonts blocked render; Rolldown `manualChunks` allowed React/ReactDOM (`~140 kB`) to merge into lazy feature chunks pulled by boot; and writes waited on server roundtrips before UI updates.
+- **Decision**: Verify `X-Session-Token` in memory prior to querying/clearing `pin_rate_limits`, add `ETag`/`304` + `Server-Timing` + `Map` price merge in `holdings-crud`, self-host subsetted `inter-var-latin.woff2`, normalize Rolldown `manualChunks` paths for `vendor-react`/`vendor-router`/`vendor-utils`, move AI/Export engines behind click-time dynamic `import()`s, coalesce concurrent AMFI/Gold requests, and add `optimisticMutationHelper.ts` with immutable snapshot rollback.
+- **Consequence**: 2 fewer PostgreSQL queries per authenticated request, zero external font requests, clean sub-150 kB chunk splitting with zero oversized warnings, sub-16 ms optimistic updates, and 58 test suites (361 tests) passing.
 
 ---
 

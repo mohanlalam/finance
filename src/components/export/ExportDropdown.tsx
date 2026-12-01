@@ -11,15 +11,7 @@ import {
   Loader2,
 } from '../icons/AppIcons';
 import { Portfolio } from '../../types/portfolio';
-import { openPDFReportInNewTab } from '../../utils/pdfReport';
 import { downloadFile } from '../../utils/downloadHelper';
-import {
-  portfoliosToJSON,
-  allAssetsToCSV,
-  stocksToCSV,
-  fdsToCSV,
-  documentsToCSV,
-} from '../../domains/portfolio/export/exportSerializers';
 
 interface ExportDropdownProps {
   portfolios: Portfolio[];
@@ -57,19 +49,22 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
     };
   }, [open]);
 
-  function handleExportCSV() {
+  async function handleExportCSV() {
+    const { allAssetsToCSV } = await import('../../domains/portfolio/export/exportSerializers');
     downloadFile(allAssetsToCSV(portfolios), `portfolio-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
     setOpen(false);
   }
 
-  function handleExportJSON() {
+  async function handleExportJSON() {
+    const { portfoliosToJSON } = await import('../../domains/portfolio/export/exportSerializers');
     downloadFile(portfoliosToJSON(portfolios), `portfolio-backup-${new Date().toISOString().split('T')[0]}.json`, 'application/json');
     setOpen(false);
   }
 
-  function handleExportPDF() {
+  async function handleExportPDF() {
     setIsGeneratingPDF(true);
     try {
+      const { openPDFReportInNewTab } = await import('../../utils/pdfReport');
       openPDFReportInNewTab(portfolios);
     } finally {
       setIsGeneratingPDF(false);
@@ -153,7 +148,11 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
           <button
             type="button"
             role="menuitem"
-            onClick={() => { downloadFile(stocksToCSV(portfolios), `stocks-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv'); setOpen(false); }}
+            onClick={async () => {
+              const { stocksToCSV } = await import('../../domains/portfolio/export/exportSerializers');
+              downloadFile(stocksToCSV(portfolios), `stocks-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+              setOpen(false);
+            }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
             <TrendingUp size={14} className="text-[var(--accent-blue)]" />
@@ -162,7 +161,11 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
           <button
             type="button"
             role="menuitem"
-            onClick={() => { downloadFile(fdsToCSV(portfolios), `fds-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv'); setOpen(false); }}
+            onClick={async () => {
+              const { fdsToCSV } = await import('../../domains/portfolio/export/exportSerializers');
+              downloadFile(fdsToCSV(portfolios), `fds-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+              setOpen(false);
+            }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
             <Landmark size={14} className="text-[var(--accent-blue)]" />
@@ -171,7 +174,11 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = React.memo(({
           <button
             type="button"
             role="menuitem"
-            onClick={() => { downloadFile(documentsToCSV(portfolios), `documents-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv'); setOpen(false); }}
+            onClick={async () => {
+              const { documentsToCSV } = await import('../../domains/portfolio/export/exportSerializers');
+              downloadFile(documentsToCSV(portfolios), `documents-export-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+              setOpen(false);
+            }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors text-left cursor-pointer"
           >
             <FolderOpen size={14} className="text-[var(--text-tertiary)]" />

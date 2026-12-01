@@ -17,6 +17,7 @@ const supabase = createClient(
 );
 
 Deno.serve(async (req: Request) => {
+  const reqStartMs = performance.now();
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === "OPTIONS") {
@@ -32,35 +33,35 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const rateKeys = getRateLimitKeys(req);
-  const rateCheck = await checkDualRateLimit(supabase, rateKeys);
-  if (!rateCheck.allowed) {
-    return new Response(
-      JSON.stringify({
-        error: `Too many failed attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
-        retryAfterSeconds: rateCheck.retryAfterSeconds,
-      }),
-      {
-        status: 429,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "application/json",
-          "Retry-After": String(rateCheck.retryAfterSeconds),
-        },
-      }
-    );
-  }
-
   let isValid = false;
 
-  // 1. Check ephemeral signed session token
+  // 1. Fast-path: Verify signed ephemeral session token purely in memory (zero DB roundtrips)
   const sessionToken = req.headers.get("X-Session-Token") || req.headers.get("x-session-token");
   if (sessionToken) {
     isValid = await verifySessionToken(sessionToken, serverPinHash);
   }
 
-  // 2. Fallback to direct X-App-Pin check for backward compatibility
+  // 2. Fallback to PIN verification + brute-force DB rate limiting only when no valid session token is present
   if (!isValid) {
+    const rateKeys = getRateLimitKeys(req);
+    const rateCheck = await checkDualRateLimit(supabase, rateKeys);
+    if (!rateCheck.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Too many failed attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
+          retryAfterSeconds: rateCheck.retryAfterSeconds,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": String(rateCheck.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const clientPin = req.headers.get("X-App-Pin");
     if (clientPin) {
       if (timingSafeEqual(clientPin, serverPinHash)) {
@@ -80,24 +81,26 @@ Deno.serve(async (req: Request) => {
         }
       }
     }
-  }
 
-  if (!isValid) {
-    await recordFailedAttempts(supabase, rateKeys);
-    return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" }
-    });
-  }
+    if (!isValid) {
+      await recordFailedAttempts(supabase, rateKeys);
+      return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
-  // Valid PIN: clear failed attempts for this composite client key
-  await clearRateLimits(supabase, rateKeys);
+    // Valid fallback PIN: clear failed attempts for this composite client key
+    await clearRateLimits(supabase, rateKeys);
+  }
+  const authDurMs = +(performance.now() - reqStartMs).toFixed(1);
 
   try {
     const url = new URL(req.url);
     const action = url.searchParams.get("action");
 
     if (req.method === "GET" && action === "list") {
+      const dbStartMs = performance.now();
       const [
         { data: portfolios, error: pErr },
         { data: holdings, error: hErr },
@@ -111,18 +114,19 @@ Deno.serve(async (req: Request) => {
         { data: priceCache, error: cacheErr },
         { data: net_worth_history, error: nwErr },
       ] = await Promise.all([
-        supabase.from("portfolios").select("*").order("name"),
-        supabase.from("holdings").select("*").order("sno"),
+        supabase.from("portfolios").select("id,name,label,created_at").order("name"),
+        supabase.from("holdings").select("id,portfolio_id,sno,stock_name,ticker,yahoo_symbol,qty,avg_price,week_low_52,week_high_52,amount_invested,created_at,purchase_date").order("sno"),
         supabase.from("fixed_deposits").select("*").order("created_at"),
         supabase.from("rd_accounts").select("*").order("created_at"),
         supabase.from("sip_accounts").select("*").order("created_at"),
         supabase.from("gold_holdings").select("*").order("created_at"),
         supabase.from("real_estate").select("*").order("created_at"),
         supabase.from("insurances").select("*").order("created_at"),
-        supabase.from("documents").select("*").order("created_at"),
-        supabase.from("market_price_cache").select("*"),
-        supabase.from("net_worth_history").select("*").order("snapshot_date"),
+        supabase.from("documents").select("id,portfolio_id,name,file_path,file_type,asset_type,asset_id,expiry_date,created_at").order("created_at"),
+        supabase.from("market_price_cache").select("yahoo_symbol,ltp,today_pct"),
+        supabase.from("net_worth_history").select("id,snapshot_date,total_net_worth,equity_value,fd_value,rd_value,sip_value,gold_value,real_estate_value").gte("snapshot_date", "2026-05-31").order("snapshot_date"),
       ]);
+      const dbDurMs = +(performance.now() - dbStartMs).toFixed(1);
 
       if (pErr) throw pErr;
       if (hErr) throw hErr;
@@ -133,20 +137,68 @@ Deno.serve(async (req: Request) => {
       if (reErr) throw reErr;
       if (insErr) throw insErr;
       if (docErr) throw docErr;
+      if (cacheErr) console.warn("market_price_cache read warning:", cacheErr.message);
       if (nwErr) throw nwErr;
 
-      // Merge cached prices into holdings
-      const holdingsWithCache = (holdings || []).map(h => {
-        const cached = (priceCache || []).find(c => c.yahoo_symbol === h.yahoo_symbol);
+      // O(1) Map lookup to merge cached prices into holdings
+      const priceMap = new Map<string, { ltp: number | null; today_pct: number | null }>();
+      for (const c of priceCache || []) {
+        if (c.yahoo_symbol) {
+          priceMap.set(c.yahoo_symbol, { ltp: c.ltp ?? null, today_pct: c.today_pct ?? null });
+        }
+      }
+      const holdingsWithCache = (holdings || []).map((h) => {
+        const cached = priceMap.get(h.yahoo_symbol);
         return {
           ...h,
           cached_ltp: cached?.ltp ?? null,
-          cached_today_pct: cached?.today_pct ?? null
+          cached_today_pct: cached?.today_pct ?? null,
         };
       });
 
-      return new Response(JSON.stringify({ portfolios, holdings: holdingsWithCache, fixed_deposits, rd_accounts, sip_accounts, gold_holdings, real_estate, insurances, documents, net_worth_history }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      const payloadJson = JSON.stringify({
+        portfolios,
+        holdings: holdingsWithCache,
+        fixed_deposits,
+        rd_accounts,
+        sip_accounts,
+        gold_holdings,
+        real_estate,
+        insurances,
+        documents,
+        net_worth_history,
+      });
+
+      // Compute deterministic ETag so unchanged SWR revalidations return 304
+      const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payloadJson));
+      const hashHex = Array.from(new Uint8Array(hashBuf.slice(0, 12)))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      const etag = `"${hashHex}"`;
+      const totalDurMs = +(performance.now() - reqStartMs).toFixed(1);
+      const timingHeader = `auth;dur=${authDurMs}, db;dur=${dbDurMs}, total;dur=${totalDurMs}`;
+
+      const ifNoneMatch = req.headers.get("If-None-Match") || req.headers.get("if-none-match");
+      if (ifNoneMatch && ifNoneMatch.replace(/^W\//, "").trim() === etag) {
+        return new Response(null, {
+          status: 304,
+          headers: {
+            ...corsHeaders,
+            "ETag": etag,
+            "Cache-Control": "private, no-cache",
+            "Server-Timing": timingHeader,
+          },
+        });
+      }
+
+      return new Response(payloadJson, {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          "ETag": etag,
+          "Cache-Control": "private, no-cache",
+          "Server-Timing": timingHeader,
+        },
       });
     }
 

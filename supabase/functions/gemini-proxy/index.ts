@@ -43,26 +43,6 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Rate limiting check (read-only until PIN verified; failed auth increments attempts)
-  const rateKeys = getRateLimitKeys(req);
-  const { allowed, retryAfterSeconds } = await checkDualRateLimit(supabase, rateKeys, 20, 60, 60_000);
-  if (!allowed) {
-    return new Response(
-      JSON.stringify({
-        error: "Rate limit exceeded. Please try again later.",
-        retryAfter: retryAfterSeconds,
-      }),
-      {
-        status: 429,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "application/json",
-          "Retry-After": String(retryAfterSeconds),
-        },
-      }
-    );
-  }
-
   // Server-side PIN verification (Fail Closed)
   const serverPinHash = Deno.env.get("APP_PIN_HASH");
   if (!serverPinHash) {
@@ -74,14 +54,33 @@ Deno.serve(async (req: Request) => {
 
   let isValidPin = false;
 
-  // 1. Check ephemeral signed session token
+  // 1. Fast-path: Check ephemeral signed session token purely in memory (zero DB calls)
   const sessionToken = req.headers.get("X-Session-Token") || req.headers.get("x-session-token");
   if (sessionToken) {
     isValidPin = await verifySessionToken(sessionToken, serverPinHash);
   }
 
-  // 2. Fallback to direct X-App-Pin check for backward compatibility
+  // 2. Fallback to PIN verification + rate limiting only when no valid session token is present
   if (!isValidPin) {
+    const rateKeys = getRateLimitKeys(req);
+    const { allowed, retryAfterSeconds } = await checkDualRateLimit(supabase, rateKeys, 20, 60, 60_000);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({
+          error: "Rate limit exceeded. Please try again later.",
+          retryAfter: retryAfterSeconds,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": String(retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const clientPin = req.headers.get("X-App-Pin");
     if (clientPin) {
       if (timingSafeEqual(clientPin, serverPinHash)) {
@@ -100,17 +99,17 @@ Deno.serve(async (req: Request) => {
         }
       }
     }
-  }
 
-  if (!isValidPin) {
-    await recordFailedAttempts(supabase, rateKeys, 60_000);
-    return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+    if (!isValidPin) {
+      await recordFailedAttempts(supabase, rateKeys, 60_000);
+      return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-  await clearRateLimits(supabase, rateKeys);
+    await clearRateLimits(supabase, rateKeys);
+  }
 
   try {
     const body = await req.json().catch(() => ({}));

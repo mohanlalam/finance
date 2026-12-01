@@ -6,9 +6,16 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💼</text></svg>" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Secure and modern Family Portfolio Tracker and Wealth Dashboard." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" href="fonts/inter-var-latin.woff2" type="font/woff2" crossorigin />
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 300 900;
+      font-display: swap;
+      src: url('fonts/inter-var-latin.woff2') format('woff2');
+    }
+  </style>
   <link rel="preconnect" href="https://api.mfapi.in" crossorigin />
   <link rel="preconnect" href="https://api.gold-api.com" crossorigin />
   <link rel="preconnect" href="https://fkiqpjvzydmqdsuufdpc.supabase.co" crossorigin />
@@ -21,7 +28,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="WealthTracker" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://*.supabase.co https://api.mfapi.in https://api.gold-api.com https://generativelanguage.googleapis.com wss://*.supabase.co; img-src 'self' data: blob: https://*.supabase.co; frame-src 'self' blob: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.mfapi.in https://api.gold-api.com https://generativelanguage.googleapis.com wss://*.supabase.co; img-src 'self' data: blob: https://*.supabase.co; frame-src 'self' blob: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self';" />
   <title>Family Wealth Tracker — Portfolio Dashboard</title>
 </head>
 

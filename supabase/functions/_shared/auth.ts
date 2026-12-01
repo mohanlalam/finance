@@ -25,6 +25,7 @@ export function getCorsHeaders(req: Request, extraHeaders: string[] = []): Recor
     "X-App-Pin",
     "X-Session-Token",
     "X-Device-Id",
+    "If-None-Match",
   ];
   const combinedHeaders = Array.from(new Set([...defaultHeaders, ...extraHeaders])).join(", ");
 
@@ -32,6 +33,7 @@ export function getCorsHeaders(req: Request, extraHeaders: string[] = []): Recor
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": combinedHeaders,
+    "Access-Control-Expose-Headers": "ETag, Server-Timing",
     "Vary": "Origin",
   };
 }

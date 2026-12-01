@@ -52,6 +52,12 @@ export function usePortfolioQuery(onAuthExpired?: () => void): UsePortfolioQuery
           setIsCacheStaleFlag(isCacheStale(cached.cachedAt));
           setCacheUpdatedAt(new Date(cached.cachedAt));
           setLoadStatus('success');
+          try {
+            performance.mark('dashboard_hydrated');
+            performance.measure('unlock_to_hydrated', 'app_unlocked', 'dashboard_hydrated');
+          } catch {
+            // ignore missing marks or non-browser runners
+          }
         }
       } catch {
         // Cache error, proceed to network fetch

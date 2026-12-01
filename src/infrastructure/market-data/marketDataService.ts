@@ -117,8 +117,18 @@ export class MarketDataService {
     return amfiMarketDataProvider.getNAV(schemeCode);
   }
 
+  async fetchMutualFundNAVsBatch(schemeCodes: string[]) {
+    return amfiMarketDataProvider.getNAVsBatch(schemeCodes);
+  }
+
+  private inFlightGoldPromise: ReturnType<typeof mcxGoldDataProvider.getGoldSpotRate> | null = null;
+
   async fetchGoldBullionRate() {
-    return mcxGoldDataProvider.getGoldSpotRate();
+    if (this.inFlightGoldPromise) return this.inFlightGoldPromise;
+    this.inFlightGoldPromise = mcxGoldDataProvider.getGoldSpotRate().finally(() => {
+      this.inFlightGoldPromise = null;
+    });
+    return this.inFlightGoldPromise;
   }
 }
 

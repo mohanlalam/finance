@@ -1,12 +1,17 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, Suspense } from 'react';
 import { Portfolio } from '../types/portfolio';
-import { validateBackupJSON, BackupValidationReport } from '../utils/backupValidation';
+import type { BackupValidationReport } from '../utils/backupValidation';
 export type { ImportRow, ParseResult } from '../domains/portfolio/export/csvImportParser';
-import { ImportRow } from '../domains/portfolio/export/csvImportParser';
+import type { ImportRow } from '../domains/portfolio/export/csvImportParser';
 import { ExportDropdown } from './export/ExportDropdown';
-import { BackupRestoreModal } from './export/BackupRestoreModal';
-import { CSVImportModal } from './export/CSVImportModal';
 import { useToastActions } from '../contexts/ToastContext';
+
+const BackupRestoreModal = React.lazy(() =>
+  import('./export/BackupRestoreModal').then((m) => ({ default: m.BackupRestoreModal }))
+);
+const CSVImportModal = React.lazy(() =>
+  import('./export/CSVImportModal').then((m) => ({ default: m.CSVImportModal }))
+);
 
 export interface ExportPanelProps {
   portfolios: Portfolio[];
@@ -37,12 +42,17 @@ export default React.memo(function ExportPanel({
     }
 
     const reader = new FileReader();
-    reader.onload = () => {
-      const text = reader.result as string;
-      setBackupJSONText(text);
-      const report = validateBackupJSON(text, portfolios);
-      setValidationReport(report);
-      setShowRestoreModal(true);
+    reader.onload = async () => {
+      try {
+        const text = reader.result as string;
+        setBackupJSONText(text);
+        const { validateBackupJSON } = await import('../utils/backupValidation');
+        const report = validateBackupJSON(text, portfolios);
+        setValidationReport(report);
+        setShowRestoreModal(true);
+      } catch {
+        addToast('Failed to parse backup validation engine.', 'error');
+      }
     };
     reader.onerror = () => {
       addToast('Failed to read backup file. Please try again.', 'error');
@@ -68,23 +78,28 @@ export default React.memo(function ExportPanel({
         className="hidden"
       />
 
-      {/* Backup Restore Preview Modal */}
-      <BackupRestoreModal
-        isOpen={showRestoreModal}
-        onClose={() => setShowRestoreModal(false)}
-        portfolios={portfolios}
-        backupJSONText={backupJSONText}
-        validationReport={validationReport}
-        onValidationReportUpdate={setValidationReport}
-      />
+      {/* Lazy-loaded Backup Restore & CSV Import Modals */}
+      <Suspense fallback={null}>
+        {showRestoreModal && (
+          <BackupRestoreModal
+            isOpen={showRestoreModal}
+            onClose={() => setShowRestoreModal(false)}
+            portfolios={portfolios}
+            backupJSONText={backupJSONText}
+            validationReport={validationReport}
+            onValidationReportUpdate={setValidationReport}
+          />
+        )}
 
-      {/* CSV Import Modal */}
-      <CSVImportModal
-        isOpen={showImport}
-        onClose={() => setShowImport(false)}
-        portfolioOptions={portfolioOptions}
-        onImportCSV={onImportCSV}
-      />
+        {showImport && (
+          <CSVImportModal
+            isOpen={showImport}
+            onClose={() => setShowImport(false)}
+            portfolioOptions={portfolioOptions}
+            onImportCSV={onImportCSV}
+          />
+        )}
+      </Suspense>
     </>
   );
 });
