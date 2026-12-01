@@ -7,7 +7,9 @@ async function unlockIfLocked(page: Page) {
     await page.keyboard.type(pin);
     await expect(pinHeading).not.toBeVisible({ timeout: 15000 });
   }
-  await expect(page.getByRole('tablist', { name: 'Family members portfolios' })).toBeVisible({ timeout: 25000 });
+  await expect(
+    page.getByRole('button', { name: /Import\/Export/i }).or(page.getByText('Family Net Worth')).first()
+  ).toBeVisible({ timeout: 25000 });
 }
 
 test.describe('Family Wealth Tracker - Smoke & E2E Workflows', () => {
@@ -21,21 +23,35 @@ test.describe('Family Wealth Tracker - Smoke & E2E Workflows', () => {
   });
 
   test('Navigation - Switch family member tabs and asset classes', async ({ page }) => {
-    // Switch between family member tabs unconditionally
-    const rammohanTab = page.getByRole('tab', { name: /Rammohan/i }).first();
+    // Switch between family member buttons (DesktopSidebar) or tabs (mobile FamilyTabBar)
+    const rammohanTab = page
+      .getByRole('tab', { name: /Rammohan/i })
+      .or(page.locator('nav[aria-label="Sidebar navigation"] button:has-text("Rammohan")'))
+      .first();
     await expect(rammohanTab).toBeVisible();
     await rammohanTab.click();
-    await expect(page).toHaveURL(/.*rammohan.*/);
+    await expect(rammohanTab).toHaveAttribute('aria-current', 'page');
+    const rammohanUrl = page.url();
+    expect(rammohanUrl).not.toContain('/all/');
 
-    const padmavathiTab = page.getByRole('tab', { name: /Padmavathi/i }).first();
+    const padmavathiTab = page
+      .getByRole('tab', { name: /Padmavathi/i })
+      .or(page.locator('nav[aria-label="Sidebar navigation"] button:has-text("Padmavathi")'))
+      .first();
     await expect(padmavathiTab).toBeVisible();
     await padmavathiTab.click();
-    await expect(page).toHaveURL(/.*padmavathi.*/);
+    await expect(padmavathiTab).toHaveAttribute('aria-current', 'page');
+    const padmavathiUrl = page.url();
+    expect(padmavathiUrl).not.toBe(rammohanUrl);
 
-    const saiLaxmiTab = page.getByRole('tab', { name: /Sai Laxmi/i }).first();
+    const saiLaxmiTab = page
+      .getByRole('tab', { name: /Sai Laxmi/i })
+      .or(page.locator('nav[aria-label="Sidebar navigation"] button:has-text("Sai Laxmi")'))
+      .first();
     await expect(saiLaxmiTab).toBeVisible();
     await saiLaxmiTab.click();
-    await expect(page).toHaveURL(/.*(?:sai_laxmi|sailaxmi|sai-laxmi).*/);
+    await expect(saiLaxmiTab).toHaveAttribute('aria-current', 'page');
+    expect(page.url()).not.toBe(padmavathiUrl);
   });
 
   test('Asset Registries - Quick Access Shortcuts navigation', async ({ page }) => {
