@@ -72,3 +72,29 @@ export async function setCachedPortfolioData(
 export async function invalidatePortfolioCache(): Promise<void> {
   await removeFromIDBCache(PORTFOLIO_CACHE_KEY);
 }
+
+let cachePatchChain: Promise<void> = Promise.resolve();
+
+/**
+ * Optimistically patches only the `portfolios` slice of the existing offline
+ * IndexedDB payload while preserving `netWorthHistory` and `cachedAt`.
+ */
+export function patchCachedPortfolioData(
+  updater: Portfolio[] | ((portfolios: Portfolio[]) => Portfolio[])
+): Promise<void> {
+  const run = async () => {
+    const existing = await getCachedPortfolioData();
+    if (!existing) return;
+    const nextPortfolios =
+      typeof updater === 'function' ? updater(existing.portfolios) : updater;
+    const payload: CachedPortfolioPayload = {
+      ...existing,
+      version: PORTFOLIO_CACHE_VERSION,
+      portfolios: nextPortfolios,
+    };
+    await setInIDBCache(PORTFOLIO_CACHE_KEY, payload);
+  };
+  const nextOp = cachePatchChain.then(run, run);
+  cachePatchChain = nextOp.then(() => undefined, () => undefined);
+  return nextOp;
+}

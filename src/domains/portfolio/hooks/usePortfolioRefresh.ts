@@ -55,16 +55,41 @@ export function usePortfolioRefresh({
       const currentList = Array.isArray(targetPortfolios) ? targetPortfolios : portfoliosRef.current;
       if (!Array.isArray(currentList)) return;
       const allHoldings = currentList.flatMap((p) => p.holdings || []);
-      if (allHoldings.length === 0) return;
+      const allMfSchemes = Array.from(
+        new Set(
+          currentList
+            .flatMap((p) => p.sipAccounts || [])
+            .map((s) => (s.mf_scheme_code || '').trim())
+            .filter(Boolean)
+        )
+      );
+      if (allHoldings.length === 0 && allMfSchemes.length === 0) return;
 
       setPriceStatus('loading');
       try {
-        const { priceMap, failedSymbols: fails } =
-          await marketDataService.fetchLiveStockPrices(allHoldings);
-        setFailedSymbols(fails);
+        const [stockRes, mfRes] = await Promise.all([
+          allHoldings.length > 0
+            ? marketDataService.fetchLiveStockPrices(allHoldings)
+            : Promise.resolve({ priceMap: {}, failedSymbols: [] as string[] }),
+          allMfSchemes.length > 0
+            ? marketDataService.fetchMutualFundNAVsServerWarm(allMfSchemes)
+            : Promise.resolve({ navMap: {} as Record<string, number>, staleSchemes: new Set<string>() }),
+        ]);
+        setFailedSymbols(stockRes.failedSymbols);
 
         setPortfolios((prev) => {
-          return portfolioCalculationService.applyLivePrices(prev, priceMap);
+          let updated =
+            allHoldings.length > 0
+              ? portfolioCalculationService.applyLivePrices(prev, stockRes.priceMap)
+              : prev;
+          if (Object.keys(mfRes.navMap).length > 0 || mfRes.staleSchemes.size > 0) {
+            updated = portfolioCalculationService.applyLiveMFNavs(
+              updated,
+              mfRes.navMap,
+              mfRes.staleSchemes
+            );
+          }
+          return updated;
         });
 
         const now = new Date();

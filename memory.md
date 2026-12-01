@@ -76,7 +76,7 @@
 ### ADR-014: Auth Fast-Path, Self-Hosted Fonts, Rolldown Vendor Isolation & Optimistic Writes (`v3.7`)
 - **Context**: `holdings-crud` and `gemini-proxy` ran DB `pin_rate_limits` reads/deletes even on valid HMAC `X-Session-Token` requests; Google Fonts blocked render; Rolldown `manualChunks` allowed React/ReactDOM (`~140 kB`) to merge into lazy feature chunks pulled by boot; and writes waited on server roundtrips before UI updates.
 - **Decision**: Verify `X-Session-Token` in memory prior to querying/clearing `pin_rate_limits`, add `ETag`/`304` + `Server-Timing` + `Map` price merge in `holdings-crud`, self-host subsetted `inter-var-latin.woff2`, normalize Rolldown `manualChunks` paths for `vendor-react`/`vendor-router`/`vendor-utils`, move AI/Export engines behind click-time dynamic `import()`s, coalesce concurrent AMFI/Gold requests, and add `optimisticMutationHelper.ts` with immutable snapshot rollback.
-- **Consequence**: 2 fewer PostgreSQL queries per authenticated request, zero external font requests, clean sub-150 kB chunk splitting with zero oversized warnings, sub-16 ms optimistic updates, and 58 test suites (361 tests) passing.
+- **Consequence**: 2 fewer PostgreSQL queries per authenticated request, zero external font requests, clean sub-150 kB chunk splitting with zero oversized warnings, sub-16 ms optimistic updates synced to IndexedDB, server-warm AMFI NAV caching, and 58 test suites (363 tests) passing.
 
 ---
 

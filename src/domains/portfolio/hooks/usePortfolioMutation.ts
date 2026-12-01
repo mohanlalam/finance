@@ -10,6 +10,7 @@ import {
 } from '../services/optimisticMutationHelper';
 import { AssetPayload, Portfolio } from '../../../types/portfolio';
 import { AppApiError } from '../../../utils/apiClient';
+import { patchCachedPortfolioData } from '../../../infrastructure/cache/portfolioCache';
 import { logger } from '../../../infrastructure/logging/logger';
 
 interface UsePortfolioMutationOptions {
@@ -45,7 +46,9 @@ export function usePortfolioMutation({
     (transform: (prev: Portfolio[]) => Portfolio[]): Portfolio[] | null => {
       if (!setPortfolios || !portfoliosRef.current) return null;
       const snapshot = portfoliosRef.current;
-      setPortfolios((prev) => transform(prev));
+      const next = transform(snapshot);
+      setPortfolios(next);
+      void patchCachedPortfolioData(() => next).catch(() => {});
       return snapshot;
     },
     [setPortfolios]
@@ -55,6 +58,7 @@ export function usePortfolioMutation({
     (snapshot: Portfolio[] | null) => {
       if (snapshot && setPortfolios) {
         setPortfolios(snapshot);
+        void patchCachedPortfolioData(() => snapshot).catch(() => {});
       }
     },
     [setPortfolios]

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AMFIMarketDataProvider } from '../../infrastructure/market-data/providers/amfiProvider';
+import { clearPriceCache, setCachedQuote } from '../../infrastructure/market-data/marketDataCache';
 import {
   applyOptimisticAssetDelete,
   applyOptimisticAssetUpdate,
@@ -195,5 +196,44 @@ describe('Performance Regression Suite', () => {
 
     const dropped = applyOptimisticPortfolioDelete(renamed, 'p1');
     expect(dropped).toHaveLength(0);
+  });
+
+  it('patchCachedPortfolioData updates portfolios offline while preserving netWorthHistory and cachedAt', async () => {
+    const cacheMod = await import('../../infrastructure/cache/portfolioCache');
+    const initial = makeSamplePortfolio();
+    const history = [{
+      id: 'nw1',
+      snapshot_date: '2026-11-30',
+      total_value: 85000,
+      stocks_value: 35000,
+      fd_value: 50000,
+      gold_value: 0,
+      real_estate_value: 0,
+    }];
+
+    await cacheMod.setCachedPortfolioData(initial, history);
+    const before = await cacheMod.getCachedPortfolioData();
+    expect(before?.netWorthHistory).toHaveLength(1);
+
+    const updated = applyOptimisticPortfolioRename(initial, 'p1', 'Ram Updated');
+    await cacheMod.patchCachedPortfolioData(updated);
+
+    const after = await cacheMod.getCachedPortfolioData();
+    expect(after?.portfolios[0].label).toBe('Ram Updated');
+    expect(after?.netWorthHistory).toHaveLength(1);
+    expect(after?.cachedAt).toBe(before?.cachedAt);
+
+    await cacheMod.invalidatePortfolioCache();
+  });
+
+  it('AMFIMarketDataProvider falls back to stale marketDataCache when live AMFI fetch fails', async () => {
+    clearPriceCache();
+    setCachedQuote('AMFI:119551', 102.34, 0);
+
+    globalThis.fetch = vi.fn(async () => new Response(null, { status: 503 })) as unknown as typeof fetch;
+
+    const provider = new AMFIMarketDataProvider();
+    const q = await provider.getNAV('119551');
+    expect(q?.nav).toBe(102.34);
   });
 });

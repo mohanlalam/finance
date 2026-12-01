@@ -1,4 +1,5 @@
 import { fetchAMFIScheme } from '../../../utils/amfiClient';
+import { getStaleQuote, setCachedQuote } from '../marketDataCache';
 
 export interface AMFIQuote {
   schemeCode: string;
@@ -38,8 +39,17 @@ export class AMFIMarketDataProvider {
           nav: details.latestNav,
         };
         this.cache.set(code, { quote, expiresAt: Date.now() + AMFI_CACHE_TTL_MS });
+        setCachedQuote(`AMFI:${code}`, details.latestNav, 0);
         return quote;
       } catch {
+        const stale = getStaleQuote(`AMFI:${code}`);
+        if (stale && stale.ltp > 0) {
+          return {
+            schemeCode: code,
+            schemeName: code,
+            nav: stale.ltp,
+          };
+        }
         return null;
       } finally {
         this.inflight.delete(code);

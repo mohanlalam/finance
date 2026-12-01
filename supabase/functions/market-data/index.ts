@@ -71,6 +71,26 @@ async function fetchQuote(ticker: string, yahooSymbol: string): Promise<Omit<Quo
   }
 }
 
+async function fetchAmfiNav(schemeCode: string): Promise<{ schemeCode: string; nav: number | null }> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(`https://api.mfapi.in/mf/${encodeURIComponent(schemeCode)}`, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return { schemeCode, nav: null };
+    const json = await res.json();
+    const rawNav = json?.data?.[0]?.nav;
+    const nav = rawNav !== undefined ? parseFloat(String(rawNav)) : NaN;
+    return { schemeCode, nav: Number.isFinite(nav) && nav > 0 ? nav : null };
+  } catch {
+    return { schemeCode, nav: null };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -87,41 +107,40 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const rateKeys = getRateLimitKeys(req);
-  const rateCheck = await checkDualRateLimit(supabase, rateKeys);
-  if (!rateCheck.allowed) {
-    return new Response(
-      JSON.stringify({
-        error: `Too many failed attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
-        retryAfterSeconds: rateCheck.retryAfterSeconds,
-      }),
-      {
-        status: 429,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "application/json",
-          "Retry-After": String(rateCheck.retryAfterSeconds),
-        },
-      }
-    );
-  }
-
   let isValid = false;
 
-  // 1. Check ephemeral signed session token
+  // 1. Fast-path: Verify ephemeral signed session token in memory (zero DB queries)
   const sessionToken = req.headers.get("X-Session-Token") || req.headers.get("x-session-token");
   if (sessionToken) {
     isValid = await verifySessionToken(sessionToken, serverPinHash);
   }
 
-  // 2. Fallback to direct X-App-Pin check for backward compatibility
+  // 2. Fallback to X-App-Pin verification + DB rate limiting only when needed
   if (!isValid) {
+    const rateKeys = getRateLimitKeys(req);
+    const rateCheck = await checkDualRateLimit(supabase, rateKeys);
+    if (!rateCheck.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Too many failed attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
+          retryAfterSeconds: rateCheck.retryAfterSeconds,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": String(rateCheck.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const clientPin = req.headers.get("X-App-Pin");
     if (clientPin) {
       if (timingSafeEqual(clientPin, serverPinHash)) {
         isValid = true;
       } else {
-        // If serverPinHash is raw (e.g. 4-6 digits) and clientPin is hashed, check SHA-256 hash of serverPinHash
         try {
           const msgBuffer = new TextEncoder().encode(serverPinHash);
           const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
@@ -135,24 +154,24 @@ Deno.serve(async (req: Request) => {
         }
       }
     }
-  }
 
-  if (!isValid) {
-    await recordFailedAttempts(supabase, rateKeys);
-    return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" }
-    });
-  }
+    if (!isValid) {
+      await recordFailedAttempts(supabase, rateKeys);
+      return new Response(JSON.stringify({ error: "Unauthorized: Invalid PIN" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
-  // Valid PIN: clear failed attempts for this composite client key
-  await clearRateLimits(supabase, rateKeys);
+    await clearRateLimits(supabase, rateKeys);
+  }
 
   try {
-    const { symbols }: { symbols: SymbolRequest[] } = await req.json();
+    const body = await req.json();
+    const { symbols = [], mfSchemes = [] }: { symbols?: SymbolRequest[]; mfSchemes?: string[] } = body || {};
 
-    if (!symbols || !Array.isArray(symbols)) {
-      return new Response(JSON.stringify({ error: "symbols array required" }), {
+    if (!Array.isArray(symbols) || !Array.isArray(mfSchemes)) {
+      return new Response(JSON.stringify({ error: "symbols and mfSchemes must be arrays" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -242,7 +261,58 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    return new Response(JSON.stringify({ data: results }), {
+    // Optional server-side AMFI mutual fund NAV caching (15-min TTL under AMFI:<schemeCode>)
+    const mfNavs: Record<string, number> = {};
+    const cleanSchemes = Array.from(
+      new Set(mfSchemes.map((s) => String(s || "").trim()).filter((s) => /^\d{4,10}$/.test(s)))
+    ).slice(0, 50);
+
+    if (cleanSchemes.length > 0) {
+      const cacheKeys = cleanSchemes.map((c) => `AMFI:${c}`);
+      const { data: cachedAmfi } = await supabase
+        .from("market_price_cache")
+        .select("yahoo_symbol,ltp,updated_at")
+        .in("yahoo_symbol", cacheKeys);
+
+      const amfiTtlMs = 15 * 60 * 1000;
+      const amfiMap = new Map<string, { ltp: number; updatedAt: number }>();
+      for (const row of cachedAmfi || []) {
+        amfiMap.set(row.yahoo_symbol, {
+          ltp: Number(row.ltp),
+          updatedAt: new Date(row.updated_at).getTime(),
+        });
+      }
+
+      const staleCodes: string[] = [];
+      for (const code of cleanSchemes) {
+        const hit = amfiMap.get(`AMFI:${code}`);
+        if (hit && hit.ltp > 0 && now - hit.updatedAt < amfiTtlMs) {
+          mfNavs[code] = hit.ltp;
+        } else {
+          staleCodes.push(code);
+        }
+      }
+
+      if (staleCodes.length > 0) {
+        const fetchedAmfi = await Promise.all(staleCodes.map((code) => fetchAmfiNav(code)));
+        const amfiUpserts = fetchedAmfi
+          .filter((r) => r.nav !== null && r.nav > 0)
+          .map((r) => {
+            mfNavs[r.schemeCode] = r.nav!;
+            return {
+              yahoo_symbol: `AMFI:${r.schemeCode}`,
+              ltp: r.nav!,
+              today_pct: 0,
+              updated_at: new Date().toISOString(),
+            };
+          });
+        if (amfiUpserts.length > 0) {
+          await supabase.from("market_price_cache").upsert(amfiUpserts, { onConflict: "yahoo_symbol" });
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({ data: results, ...(cleanSchemes.length > 0 ? { mfNavs } : {}) }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e: unknown) {

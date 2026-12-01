@@ -92,7 +92,7 @@
      ```
      This command sequentially runs `eslint .`, `tsc --noEmit -p tsconfig.app.json`, `tsc --noEmit -p tsconfig.node.json`, `vitest run`, and `vite build`. All steps must exit with code 0.
 2. **100% Test Pass Invariant**:
-   - All 58 test suites and 361 test cases must pass with zero failures.
+   - All 58 test suites and 363 test cases must pass with zero failures.
 3. **Environment Isolation for Node/Vitest**:
    - Browser storage APIs (`indexedDB`, `localStorage`, `Notification`) must always be wrapped in safety guards (`typeof indexedDB === 'undefined'`) with in-memory fallbacks so tests execute deterministically in Node.js test runners.
 4. **Clean-Slate Screenshot Protocol**:

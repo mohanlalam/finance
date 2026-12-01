@@ -4,6 +4,7 @@ import { mcxGoldDataProvider } from './providers/mcxProvider';
 import { getCachedQuote, getStaleQuote, setCachedQuote } from './marketDataCache';
 import { SYMBOL_ALIASES } from '../../utils/constants';
 import { Holding, LiveStockQuote } from '../../types/portfolio';
+import { invokeFunction } from '../../utils/apiClient';
 
 export class MarketDataService {
   private inFlightStockPromise: Promise<{
@@ -119,6 +120,55 @@ export class MarketDataService {
 
   async fetchMutualFundNAVsBatch(schemeCodes: string[]) {
     return amfiMarketDataProvider.getNAVsBatch(schemeCodes);
+  }
+
+  /**
+   * Fetches AMFI mutual fund NAVs through the Edge Function cache first
+   * (`market_price_cache`), falling back to client AMFI lookups and stale cache.
+   */
+  async fetchMutualFundNAVsServerWarm(
+    schemeCodes: string[]
+  ): Promise<{ navMap: Record<string, number>; staleSchemes: Set<string> }> {
+    const clean = Array.from(new Set(schemeCodes.map((c) => c.trim()).filter(Boolean)));
+    const navMap: Record<string, number> = {};
+    const staleSchemes = new Set<string>();
+    if (clean.length === 0) return { navMap, staleSchemes };
+
+    try {
+      const res = await invokeFunction<{ mfNavs?: Record<string, number> }>('market-data', {
+        method: 'POST',
+        body: { symbols: [], mfSchemes: clean },
+      });
+      if (res?.mfNavs) {
+        for (const [code, nav] of Object.entries(res.mfNavs)) {
+          if (typeof nav === 'number' && nav > 0) {
+            navMap[code] = nav;
+            setCachedQuote(`AMFI:${code}`, nav, 0);
+          }
+        }
+      }
+    } catch {
+      // Fallback to client AMFI batch below
+    }
+
+    const missing = clean.filter((code) => navMap[code] === undefined);
+    if (missing.length > 0) {
+      const batch = await amfiMarketDataProvider.getNAVsBatch(missing);
+      batch.forEach((quote, code) => {
+        navMap[code] = quote.nav;
+      });
+      for (const code of missing) {
+        if (navMap[code] === undefined) {
+          const stale = getStaleQuote(`AMFI:${code}`);
+          if (stale && stale.ltp > 0) {
+            navMap[code] = stale.ltp;
+          }
+          staleSchemes.add(code);
+        }
+      }
+    }
+
+    return { navMap, staleSchemes };
   }
 
   private inFlightGoldPromise: ReturnType<typeof mcxGoldDataProvider.getGoldSpotRate> | null = null;
