@@ -61,7 +61,7 @@
 ### ADR-011: Exchange-Reported Day Extremes & Mobile Hero De-densification
 - **Context**: Client-side session tracking of intraday peaks was fragile when opening the app post-market hours, while attempting to display multiple intraday range badges overcrowded the mobile hero card.
 - **Decision**: Plumbed official exchange-reported `dayHigh`, `dayLow`, and `prevClose` directly through the market data layer for backend accuracy, while intentionally removing extra intraday high/low badges from `MobileHomeSummary` to strictly preserve the 2-metric secondary cap and clean visual hierarchy.
-- **Consequence**: Accurate underlying valuation data without mobile UI bloat; 100% test pass rate across all 55 test suites (309 tests).
+- **Consequence**: Accurate underlying valuation data without mobile UI bloat; 100% test pass rate across all 56 test suites (350 tests).
 
 ### ADR-012: UI Design Audit Remediation (Tailwind v3 Lock, WCAG 4.1.2 & Tax Harvest Modal)
 - **Context**: A full UI design audit found uncompiled Tailwind v4 utility classes (`shadow-xs`, `backdrop-blur-xs`, `w-12.5`, `border-slate-850`), dead CTA buttons in `TaxHarvestingView`, WCAG 4.1.2 nested `<button>` inside `<div role="button">` across 7 mobile registries, residual raw UI emojis, `PieChart` desktop legend truncation at `xl:`, and `100vh` mobile viewport bounce (`min-h-screen`).

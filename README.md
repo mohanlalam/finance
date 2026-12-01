@@ -70,8 +70,8 @@ screenshots/
 │   ├── dark/       # 10 full-page captures (1920×1080 @ 2x Retina)
 │   └── light/      # 10 full-page captures (1920×1080 @ 2x Retina)
 └── mobile/
-    ├── dark/        # 10 full-page captures (390×844 @ 2x Retina)
-    └── light/       # 10 full-page captures (390×844 @ 2x Retina)
+    ├── dark/        # 13 captures (10 views + 3 dock/drawer states, 390×844 @ 2x Retina)
+    └── light/       # 13 captures (10 views + 3 dock/drawer states, 390×844 @ 2x Retina)
 ```
 
 **Views captured**: Family Overview, Stocks & ETFs, Fixed Deposits, Recurring Deposits, SIP Mutual Funds, Gold Holdings, Real Estate, Insurance Cover, Document Vault, and Tax Harvesting — in both Dark and Light modes.
