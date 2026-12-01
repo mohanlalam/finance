@@ -38,12 +38,7 @@ export default function StocksView({
   const { isBalancesHidden } = usePrivacy();
   const mask = (val: string) => (isBalancesHidden ? '••••••' : val);
   const [selectedMember, setSelectedMember] = useState<string>(portfolioName || 'all');
-  const [collapsedMembers, setCollapsedMembers] = useState<Record<string, boolean>>(() => {
-    return {
-      padmavathi: true,
-      sai_laxmi: true,
-    };
-  });
+  const [collapsedMembers, setCollapsedMembers] = useState<Record<string, boolean>>({});
 
   const toggleMemberCollapse = (name: string) => {
     setCollapsedMembers((prev) => ({
